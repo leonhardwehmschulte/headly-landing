@@ -1,0 +1,49 @@
+<section id="numbers" data-transition="fade">
+<x-embed style="position:absolute;left:128px;top:128px;width:1664px;height:824px">
+<style>
+html, body { margin: 0; background: transparent; }
+body { position: relative; height: 824px; overflow: hidden; color: #fff; text-align: center; font-family: -apple-system, "SF Pro Display", "SF Pro Text", system-ui, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+#mark { position: absolute; left: 784px; top: 172px; width: 96px; height: 96px; display: block; }
+dl { position: absolute; left: 0; top: 488px; width: 1664px; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+dl div { display: flex; flex-direction: column-reverse; gap: 16px; min-width: 0; padding: 4px 16px; }
+dl div + div { border-left: 2px solid rgba(255, 255, 255, .14); }
+dt { font-size: 28px; line-height: 36px; color: #b3b3b3; }
+dd { margin: 0; font-size: 112px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.03em; line-height: 1; }
+</style>
+<svg id="mark" viewBox="0 0 120 120" role="img" aria-label="Headly"><circle cx="60" cy="60" r="58" fill="#fff"/><rect x="60" y="36" width="15" height="32" rx="7.5" fill="#0a0a0a"/><rect x="84" y="36" width="15" height="32" rx="7.5" fill="#0a0a0a"/></svg>
+<dl>
+<div><dt>Roles found</dt><dd data-every="0.5" data-hop="1">412</dd></div>
+<div><dt>Answers drafted</dt><dd data-every="1">268</dd></div>
+<div><dt>Applications sent</dt><dd data-every="1.5">143</dd></div>
+<div><dt>People signed up</dt><dd data-every="15">106</dd></div>
+</dl>
+<script>
+(function () {
+  // Each figure starts at the number written above and goes up by one every `data-every` seconds.
+  // The mark hops each time the figure marked `data-hop` goes up.
+  var format = new Intl.NumberFormat('en-US');
+  var mark = document.getElementById('mark');
+  function hop() {
+    if (!mark.animate) return;
+    mark.animate([
+      { transform: 'translateY(0)', easing: 'cubic-bezier(.2,.7,.4,1)' },
+      { transform: 'translateY(-20px)', easing: 'cubic-bezier(.6,0,.8,.3)' },
+      { transform: 'translateY(0)' }
+    ], { duration: 380 });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('dd'), function (cell) {
+    var value = Number(cell.textContent.replace(/\D/g, ''));
+    var every = Number(cell.getAttribute('data-every'));
+    if (!every) return;
+    setInterval(function () {
+      value += 1;
+      cell.textContent = format.format(value);
+      if (cell.hasAttribute('data-hop')) hop();
+    }, every * 1000);
+  });
+})();
+</script>
+</x-embed>
+<h2 class="title numbers-title">Headly in numbers</h2>
+<aside>The four figures are live counters: each starts from a fixed number and goes up on a timer while the deck is open.</aside>
+</section>

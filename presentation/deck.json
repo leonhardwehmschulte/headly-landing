@@ -1,0 +1,39 @@
+{
+  "v": 5,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-04T16:13:32Z"
+  },
+  "lists": "css",
+  "format": {
+    "v": 1,
+    "shared": [
+      "project/deck.css"
+    ]
+  },
+  "title": "Headly",
+  "cover": "landing",
+  "order": [
+    "landing",
+    "sign-in",
+    "numbers",
+    "clock",
+    "reviews"
+  ],
+  "sections": {
+    "entry": {
+      "description": "What Headly is and how you get in.",
+      "start": "landing"
+    },
+    "proof": {
+      "description": "Headly at work: live numbers, the clock and what people say.",
+      "start": "numbers"
+    }
+  },
+  "faces": {
+    "instrument-sans": {
+      "family": "Instrument Sans",
+      "href": "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&display=swap"
+    }
+  }
+}

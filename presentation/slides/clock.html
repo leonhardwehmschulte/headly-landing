@@ -1,0 +1,94 @@
+<section id="clock" class="top" data-transition="fade">
+<h2 class="title">Around the clock</h2>
+<p class="clock-lead">Headly keeps finding roles and drafting answers, day and night.</p>
+<x-embed style="position:absolute;left:560px;top:316px;width:800px;height:636px">
+<style>
+html, body { margin: 0; background: transparent; }
+body { display: flex; flex-direction: column; align-items: center; overflow: hidden; color: #fff; text-align: center; font-family: -apple-system, "SF Pro Display", "SF Pro Text", system-ui, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+#dial { display: block; width: 492px; height: 492px; margin-top: 12px; overflow: visible; }
+.ring { fill: none; stroke: rgba(255, 255, 255, .14); stroke-width: 1.5; }
+.tick { stroke: #b3b3b3; stroke-width: 2; stroke-linecap: round; opacity: .55; }
+.quarter { stroke: #fff; opacity: 1; }
+.time { fill: #fff; font-size: 32px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.status { fill: #b3b3b3; font-size: 13px; }
+.city { margin: 30px 0 0; font-size: 40px; line-height: 48px; font-weight: 600; }
+.offset { margin: 4px 0 0; font-size: 28px; line-height: 36px; color: #b3b3b3; font-variant-numeric: tabular-nums; }
+/* The time, city and offset fade out and back in when the time zone changes. */
+.time, .city, .offset { transition: opacity .45s ease-in-out; }
+.changing .time, .changing .city, .changing .offset { opacity: 0; }
+</style>
+<svg id="dial" viewBox="0 0 240 240" role="img" aria-label="A clock. The Headly mark travels around it once a minute.">
+<defs><mask id="eyes" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120"><rect width="120" height="120" fill="#fff"/><g id="pair"><rect x="60" y="36" width="15" height="32" rx="7.5" fill="#000"/><rect x="84" y="36" width="15" height="32" rx="7.5" fill="#000"/></g></mask></defs>
+<circle class="ring" cx="120" cy="120" r="100"/>
+<g id="ticks"></g>
+<text class="time" id="time" x="120" y="118" text-anchor="middle" dominant-baseline="middle"></text>
+<text class="status" x="120" y="152" text-anchor="middle">Headly is searching</text>
+<g id="mark" transform="translate(120 20)"><circle r="25" fill="#0a0a0a"/><g transform="translate(-19.8 -19.8) scale(.33)"><circle cx="60" cy="60" r="58" fill="#fff" mask="url(#eyes)"/></g></g>
+</svg>
+<p class="city" id="city">New York</p>
+<p class="offset" id="offset"></p>
+<script>
+(function () {
+  // The one clock moves through these time zones in turn, staying on each for HOLD seconds.
+  var HOLD = 4;
+  var CYCLE = [
+    ['New York', 'America/New_York'],
+    ['London', 'Europe/London'],
+    ['Berlin', 'Europe/Berlin'],
+    ['Dubai', 'Asia/Dubai'],
+    ['Tokyo', 'Asia/Tokyo'],
+    ['Sydney', 'Australia/Sydney'],
+    ['San Francisco', 'America/Los_Angeles']
+  ];
+  var NS = 'http://www.w3.org/2000/svg', C = 120, R = 100;
+  var ticks = document.getElementById('ticks');
+  for (var i = 0; i < 12; i++) {
+    var angle = i * Math.PI / 6, inner = i % 3 === 0 ? R - 16 : R - 12;
+    var line = document.createElementNS(NS, 'line');
+    line.setAttribute('class', i % 3 === 0 ? 'tick quarter' : 'tick');
+    line.setAttribute('x1', C + Math.sin(angle) * inner);
+    line.setAttribute('y1', C - Math.cos(angle) * inner);
+    line.setAttribute('x2', C + Math.sin(angle) * (R - 7));
+    line.setAttribute('y2', C - Math.cos(angle) * (R - 7));
+    ticks.appendChild(line);
+  }
+  var mark = document.getElementById('mark'), pair = document.getElementById('pair');
+  var time = document.getElementById('time'), city = document.getElementById('city'), offset = document.getElementById('offset');
+  var clock, zone, shown = '', turn = 0;
+  function show(entry) {
+    clock = new Intl.DateTimeFormat('en-GB', { timeZone: entry[1], hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+    zone = new Intl.DateTimeFormat('en-US', { timeZone: entry[1], timeZoneName: 'shortOffset' });
+    city.textContent = entry[0];
+    shown = '';
+  }
+  show(CYCLE[0]);
+  // Move to the next time zone: fade out, swap, fade back in.
+  setInterval(function () {
+    turn = (turn + 1) % CYCLE.length;
+    document.body.classList.add('changing');
+    setTimeout(function () {
+      show(CYCLE[turn]);
+      document.body.classList.remove('changing');
+    }, 450);
+  }, HOLD * 1000);
+  function draw() {
+    var now = new Date();
+    // One lap a minute, like a second hand. The mark stays upright; its eyes look where it is going.
+    var a = (now.getSeconds() + now.getMilliseconds() / 1000) / 60 * 2 * Math.PI;
+    mark.setAttribute('transform', 'translate(' + (C + Math.sin(a) * R).toFixed(2) + ' ' + (C - Math.cos(a) * R).toFixed(2) + ')');
+    pair.setAttribute('transform', 'translate(' + (-19.5 + 19.5 * Math.cos(a)).toFixed(2) + ' 0)');
+    var text = clock.format(now);
+    if (text !== shown) {
+      shown = text;
+      time.textContent = text;
+      var parts = zone.formatToParts(now).filter(function (part) { return part.type === 'timeZoneName'; });
+      offset.textContent = parts.length ? parts[0].value.replace('-', '−') : '';
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+</x-embed>
+<aside>The time is live. The clock moves through New York, London, Berlin, Dubai, Tokyo, Sydney and San Francisco, four seconds each, and the mark circles once a minute.</aside>
+</section>

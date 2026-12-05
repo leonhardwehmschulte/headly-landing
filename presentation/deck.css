@@ -1,0 +1,69 @@
+/* Headly presentation. Colours are tokens from the Headly design system (dark theme). */
+body {
+  --brand-black: #0a0a0a;
+  --brand-white: #ffffff;
+  --brand-muted: #b3b3b3;
+  --surface: #1c1c1e;
+  font-family: 'Instrument Sans', Arial, sans-serif;
+  color: #ffffff;
+}
+section {
+  padding: 128px;
+  background: var(--brand-black);
+  color: var(--brand-white);
+  text-align: center;
+}
+.center { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.top { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
+
+/* The mark at its four sizes. */
+.mark-xl { width: 176px; height: 176px; }
+.mark-md { width: 88px; height: 88px; }
+.mark-sm { width: 52px; height: 52px; }
+
+/* Shared type. */
+.title { font-size: 80px; font-weight: 700; letter-spacing: -2.8px; line-height: 1.05; }
+.lead { margin-top: 40px; width: 920px; font-size: 32px; font-weight: 500; line-height: 1.35; color: var(--brand-muted); }
+
+/* Landing page. */
+.lockup { display: flex; align-items: center; gap: 38px; }
+.wordmark { font-size: 192px; font-weight: 700; letter-spacing: -8.6px; line-height: 1; padding-bottom: 24px; }
+.slogan { margin-top: 24px; font-size: 48px; font-weight: 500; letter-spacing: -0.5px; line-height: 1.15; color: var(--brand-muted); }
+.actions { display: flex; justify-content: center; gap: 16px; margin-top: 56px; }
+.pill { width: 232px; box-sizing: border-box; padding: 18px 0; border-radius: 34px; font-size: 24px; font-weight: 600; line-height: 32px; }
+.pill-primary { background: var(--brand-white); color: var(--brand-black); }
+.pill-quiet { background: var(--surface); color: var(--brand-white); }
+
+/* Apple sign-in. */
+.lockup-mini { display: flex; align-items: center; gap: 12px; }
+.wordmark-mini { font-size: 56px; font-weight: 700; letter-spacing: -2.5px; line-height: 1; padding-bottom: 7px; }
+.signin-title { margin-top: 48px; }
+.signin-text { margin-top: 24px; width: 720px; font-size: 32px; font-weight: 500; line-height: 1.35; color: var(--brand-muted); }
+.apple { margin-top: 48px; width: 416px; height: 88px; object-fit: contain; border-radius: 14px; }
+
+/* Headly in numbers: the title sits between the live mark and the live figures. */
+.numbers-title { position: absolute; left: 128px; top: 436px; width: 1664px; }
+
+/* Around the clock. */
+.clock-lead { margin-top: 20px; width: 1400px; font-size: 32px; font-weight: 500; line-height: 42px; color: var(--brand-muted); }
+
+/* Reviews: one quote at a time. Each rises in, holds for six seconds and fades. */
+.reviews-title { margin-top: 36px; }
+.stage { position: relative; width: 1400px; height: 330px; margin-top: 72px; }
+.review {
+  position: absolute; left: 0; top: 0; width: 1400px; height: 330px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  opacity: 0;
+  animation: review 48s linear infinite both;
+  animation-delay: calc(var(--i) * 6s);
+}
+.review-first { opacity: 1; }
+.quote { width: 1400px; font-size: 56px; font-weight: 500; letter-spacing: -1.1px; line-height: 1.25; }
+.who { margin-top: 32px; font-size: 32px; font-weight: 600; line-height: 40px; }
+@keyframes review {
+  0% { opacity: 0; transform: translateY(20px); }
+  1.2% { opacity: 1; transform: translateY(0px); }
+  11.4% { opacity: 1; transform: translateY(0px); }
+  12.5% { opacity: 0; transform: translateY(0px); }
+  100% { opacity: 0; transform: translateY(0px); }
+}

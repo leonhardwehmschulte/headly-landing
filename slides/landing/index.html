@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Headly — Your AI headhunter</title>
+<meta name="description" content="Headly finds the roles, drafts your answers and applies once you approve.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* Tokens from the Headly design system (DesignSystem/project/tokens.json). */
+  :root {
+    --background: #0a0a0a;
+    --label: #ffffff;
+    --muted: #b3b3b3;
+    --font-brand: "Instrument Sans", system-ui, sans-serif;
+    --font-system: -apple-system, "SF Pro Text", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: grid;
+    min-height: 100dvh;
+    padding: 24px;
+    background: var(--background);
+    color: var(--label);
+    font-family: var(--font-system);
+    -webkit-font-smoothing: antialiased;
+  }
+  main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .lockup {
+    display: flex;
+    align-items: center;
+    gap: .2em;
+    margin: 0;
+    font-family: var(--font-brand);
+    font-size: clamp(64px, 15vw, 140px);
+    font-weight: 700;
+    letter-spacing: -.045em;
+    line-height: 1;
+  }
+  .lockup svg { width: .914em; height: .914em; flex: none; fill: currentColor; }
+  .lockup span { padding-bottom: .13em; }
+  .eyes { transition: transform .3s cubic-bezier(.3, 1.4, .5, 1); }
+  .glance-left .eyes { transform: translateX(-39px); }
+  .slogan {
+    margin: .5em 0 0;
+    font-family: var(--font-brand);
+    font-size: clamp(20px, 3.8vw, 36px);
+    font-weight: 500;
+    letter-spacing: -.01em;
+    line-height: 1.15;
+    color: var(--muted);
+  }
+  .how {
+    margin: 28px 0 0;
+    max-width: 30em;
+    font-size: 17px;
+    line-height: 22px;
+    color: var(--muted);
+    text-wrap: balance;
+  }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 36px; }
+  .cta, .sign-in {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 140px;
+    min-height: 48px;
+    padding: 0 28px;
+    border-radius: 9999px;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: opacity .2s ease-out;
+  }
+  .cta { background: var(--label); color: var(--background); }
+  .sign-in { background: #1c1c1e; color: var(--label); }
+  .cta:hover, .sign-in:hover { opacity: .82; }
+  .cta:focus-visible, .sign-in:focus-visible { outline: 2px solid var(--label); outline-offset: 3px; }
+  /* Two views, routed on the hash: the landing page and #sign-in. */
+  .view[hidden] { display: none; }
+  .mini { font-size: 28px; color: inherit; text-decoration: none; border-radius: 8px; }
+  .mini:focus-visible, .apple:focus-visible { outline: 2px solid var(--label); outline-offset: 5px; }
+  .signin-title { margin: 24px 0 0; font-size: clamp(28px, 6vw, 34px); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; text-wrap: balance; }
+  .signin-text { margin: 12px 0 0; max-width: 33ch; font-size: 17px; line-height: 22px; color: var(--muted); text-wrap: pretty; }
+  .apple { display: inline-grid; place-items: center; width: 208px; min-height: 44px; margin-top: 24px; padding: 0; border: 0; border-radius: 7px; background: #fff; cursor: pointer; }
+  .apple img { display: block; width: 100%; height: auto; }
+  @media (prefers-reduced-motion: reduce) {
+    .eyes, .cta, .sign-in { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main class="view" id="view-home">
+  <h1 class="lockup" aria-label="Headly">
+    <svg viewBox="0 0 120 120" role="button" tabindex="0" aria-label="Move Headly's eyes" style="cursor:pointer;border-radius:50%">
+      <defs>
+        <mask id="eyes">
+          <rect width="120" height="120" fill="#fff"/>
+          <g class="eyes">
+            <rect x="60" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+            <rect x="84" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+          </g>
+        </mask>
+      </defs>
+      <circle cx="60" cy="60" r="58" mask="url(#eyes)"/>
+    </svg>
+    <span aria-hidden="true">Headly</span>
+  </h1>
+  <p class="slogan">Your AI headhunter</p>
+  <p class="how">It finds the roles and drafts your answers. You approve. Headly applies.</p>
+  <div class="actions">
+    <a class="cta" href="#sign-in">Get started</a>
+    <a class="sign-in" href="#sign-in">Sign in</a>
+  </div>
+</main>
+<main class="view" id="view-sign-in" hidden>
+  <a class="lockup mini" href="#home" aria-label="Headly home">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <mask id="eyes-mini">
+          <rect width="120" height="120" fill="#fff"/>
+          <g class="eyes">
+            <rect x="60" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+            <rect x="84" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+          </g>
+        </mask>
+      </defs>
+      <circle cx="60" cy="60" r="58" mask="url(#eyes-mini)"/>
+    </svg>
+    <span aria-hidden="true">Headly</span>
+  </a>
+  <h1 class="signin-title">Your Headly workspace</h1>
+  <p class="signin-text">Sign in or create a private workspace with your Apple account.</p>
+  <button class="apple" type="button" aria-label="Continue with Apple"><img src="data:image/png;base64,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" width="208" height="44" alt=""></button>
+</main>
+<script>
+  // Show the view named in the hash; the landing page is the start view.
+  (function () {
+    function route() {
+      var signIn = location.hash === '#sign-in';
+      document.getElementById('view-home').hidden = signIn;
+      document.getElementById('view-sign-in').hidden = !signIn;
+    }
+    window.addEventListener('hashchange', route);
+    route();
+  })();
+  // The mark glances toward the pointer, as it glances toward the navigation in the app.
+  // Click or tap the big mark and its eyes look the other way; following the pointer
+  // pauses until the pointer leaves the mark.
+  (function () {
+    var held = null;
+    window.addEventListener('pointermove', function (event) {
+      if (event.pointerType === 'touch') return;
+      document.querySelectorAll('.lockup').forEach(function (lockup) {
+        if (lockup === held) return;
+        var box = lockup.querySelector('svg').getBoundingClientRect();
+        if (!box.width) return;
+        lockup.classList.toggle('glance-left', event.clientX < box.left + box.width / 2);
+      });
+    }, { passive: true });
+    var home = document.querySelector('#view-home .lockup');
+    var mark = home.querySelector('svg');
+    function look() { home.classList.toggle('glance-left'); held = home; }
+    mark.addEventListener('click', look);
+    mark.addEventListener('keydown', function (event) {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      look();
+    });
+    mark.addEventListener('pointerleave', function () { held = null; });
+  })();
+</script>
+</body>
+</html>

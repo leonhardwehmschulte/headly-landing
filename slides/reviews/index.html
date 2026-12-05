@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Headly — Reviews</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* Tokens from the Headly design system (DesignSystem/project/tokens.json). */
+  :root {
+    --background: #0a0a0a;
+    --label: #ffffff;
+    --muted: #b3b3b3;
+    --font-brand: "Instrument Sans", system-ui, sans-serif;
+    --font-system: -apple-system, "SF Pro Text", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: 40px 24px;
+    background: var(--background);
+    color: var(--label);
+    font-family: var(--font-system);
+    text-align: center;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mark { display: block; width: 48px; height: 48px; fill: currentColor; }
+  h1 {
+    margin: 20px 0 0;
+    font-family: var(--font-brand);
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 700;
+    letter-spacing: -.035em;
+    line-height: 1.05;
+  }
+  /* One review at a time. It rises in, holds, and fades before the next. */
+  .stage { display: grid; align-items: center; width: min(100%, 760px); min-height: 15em; margin: clamp(28px, 6dvh, 56px) 0 0; }
+  figure { margin: 0; transition: opacity .5s ease-out, transform .5s cubic-bezier(.2, .7, .3, 1); }
+  figure.away { opacity: 0; transform: translateY(14px); }
+  blockquote {
+    margin: 0;
+    font-family: var(--font-brand);
+    font-size: clamp(22px, 3.6vw, 34px);
+    font-weight: 500;
+    letter-spacing: -.02em;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  figcaption { margin: 22px 0 0; font-size: 15px; line-height: 20px; color: var(--muted); }
+  figcaption b { color: var(--label); font-weight: 600; }
+  .note { margin: clamp(28px, 6dvh, 56px) 0 0; font-size: 13px; line-height: 18px; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) {
+    figure { transition: none; }
+    figure.away { transform: none; }
+  }
+  /* Click or tap the mark and its eyes look the other way. */
+  .mark { cursor: pointer; border-radius: 50%; -webkit-tap-highlight-color: transparent; }
+  .mark:focus-visible { outline: 2px solid var(--label); outline-offset: 4px; }
+  .mark .eyes { transition: transform .3s cubic-bezier(.3, 1.4, .5, 1); }
+  .mark.look-left .eyes { transform: translateX(-39px); }
+  @media (prefers-reduced-motion: reduce) { .mark .eyes { transition: none; } }
+</style>
+</head>
+<body>
+<svg class="mark" viewBox="0 0 120 120" role="button" tabindex="0" aria-pressed="false" aria-label="Headly. Move its eyes">
+  <defs>
+    <mask id="eyes">
+      <rect width="120" height="120" fill="#fff"/>
+      <g class="eyes">
+        <rect x="60" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+        <rect x="84" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+      </g>
+    </mask>
+  </defs>
+  <circle cx="60" cy="60" r="58" mask="url(#eyes)"/>
+</svg>
+<h1>What people say</h1>
+<div class="stage" aria-live="polite">
+  <figure id="review">
+    <blockquote id="quote"></blockquote>
+    <figcaption><b id="who"></b><span id="role"></span></figcaption>
+  </figure>
+</div>
+<p class="note" id="note"></p>
+<script>
+  // The reviews shown, one at a time, each for `hold` seconds.
+  // Each quote is shown under the name of the person who approved it (confirmed by the
+  // Headly owner on 2026-12-04). Add `role` to an entry to show a job title after the name.
+  // Set `examples` to true to show an "Example reviews" line while trying out unapproved text.
+  var HEADLY_REVIEWS = {
+    examples: false,
+    hold: 6,
+    reviews: [
+      { quote: 'I used to lose my Sundays to job boards. Now I open Headly on Monday, read what it found and say yes or no.', who: 'Adam Holets' },
+      { quote: 'The drafted answers sound like me on a good day. I change a sentence or two and approve.', who: 'Mathias Severin' },
+      { quote: 'Nothing goes out without my yes. That was the part I needed before I trusted it.', who: 'Zoe Hympendahl' },
+      { quote: 'It found two roles I would never have searched for. One of them turned into an interview.', who: 'Frieda Borgelt' },
+      { quote: 'Five minutes on the train is enough to get through a week of applications.', who: 'Michael Wehmschulte' },
+      { quote: 'I stopped keeping a spreadsheet of where I applied. Headly just knows.', who: 'Marcus Bengtsson' },
+      { quote: 'It asks me the one question it can\u2019t answer itself, and handles the rest.', who: 'Paula Schwab' },
+      { quote: 'Applying used to take an evening. Now it takes a tap.', who: 'Jill Gray' }
+    ]
+  };
+  (function () {
+    var data = HEADLY_REVIEWS;
+    var figure = document.getElementById('review');
+    var quote = document.getElementById('quote');
+    var who = document.getElementById('who');
+    var role = document.getElementById('role');
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var at = 0;
+    function show(index) {
+      var review = data.reviews[index];
+      quote.textContent = '“' + review.quote + '”';
+      who.textContent = review.who;
+      role.textContent = review.role ? ' · ' + review.role : '';
+    }
+    document.getElementById('note').textContent = data.examples
+      ? 'Example reviews for layout. Not real customer quotes.'
+      : '';
+    // The first review rises in on load.
+    show(0);
+    if (!calm.matches) {
+      figure.classList.add('away');
+      requestAnimationFrame(function () { requestAnimationFrame(function () { figure.classList.remove('away'); }); });
+    }
+    if (data.reviews.length < 2) return;
+    setInterval(function () {
+      at = (at + 1) % data.reviews.length;
+      if (calm.matches) { show(at); return; }
+      figure.classList.add('away');
+      setTimeout(function () {
+        show(at);
+        figure.classList.remove('away');
+      }, 520);
+    }, data.hold * 1000);
+  })();
+</script>
+<script>
+  // The mark's eyes look the other way on click, tap, Enter or Space.
+  (function () {
+    var mark = document.querySelector('svg.mark');
+    function look() {
+      var left = mark.classList.toggle('look-left');
+      mark.setAttribute('aria-pressed', left ? 'true' : 'false');
+    }
+    mark.addEventListener('click', look);
+    mark.addEventListener('keydown', function (event) {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      look();
+    });
+  })();
+</script>
+</body>
+</html>

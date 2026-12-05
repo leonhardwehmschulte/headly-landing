@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Headly — All screens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --background: #000000;
+    --label: #ffffff;
+    --muted: #b3b3b3;
+    --separator: rgba(255, 255, 255, .16);
+    --font-brand: "Instrument Sans", system-ui, sans-serif;
+    --font-system: -apple-system, "SF Pro Text", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 40px 24px 56px;
+    background: var(--background);
+    color: var(--label);
+    font-family: var(--font-system);
+    -webkit-font-smoothing: antialiased;
+  }
+  header { max-width: 1680px; margin: 0 auto 32px; }
+  h1 { margin: 0; font-family: var(--font-brand); font-size: clamp(28px, 4vw, 40px); font-weight: 700; letter-spacing: -.035em; line-height: 1.1; }
+  header p { margin: 8px 0 0; font-size: 15px; line-height: 20px; color: var(--muted); }
+  .screens {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+    gap: 32px 24px;
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+  .screens > li { min-width: 0; }
+  /* Each screen is the real page, drawn at 1280 x 800 and scaled to fit its frame. */
+  .frame { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 1px var(--separator); background: #0a0a0a; }
+  .frame iframe { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; }
+  h2 { margin: 14px 0 0; font-size: 17px; line-height: 22px; font-weight: 600; }
+  .screens p { margin: 2px 0 0; font-size: 15px; line-height: 20px; color: var(--muted); }
+  .screens a { color: var(--label); text-underline-offset: 3px; }
+  .screens a:focus-visible { outline: 2px solid var(--label); outline-offset: 3px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Headly, all screens</h1>
+  <p>Every screen, side by side. Each frame is the live page, so the clock and the numbers keep moving.</p>
+</header>
+<ul class="screens">
+  <li>
+    <div class="frame"><iframe src="../index.html" title="Full landing page" loading="lazy"></iframe></div>
+    <h2>Full landing page</h2>
+    <p>The screens below on one page that scrolls, with a three-step How it works. <a href="../index.html">Open full size</a></p>
+  </li>
+  <li>
+    <div class="frame"><iframe src="landing/index.html" title="Landing page" loading="lazy"></iframe></div>
+    <h2>1 · Landing page</h2>
+    <p>"Get started" and "Sign in" side by side. <a href="landing/index.html">Open full size</a></p>
+  </li>
+  <li>
+    <div class="frame"><iframe src="landing/index.html#sign-in" title="Apple sign-in" loading="lazy"></iframe></div>
+    <h2>2 · Apple sign-in</h2>
+    <p>Sign in or sign up with "Continue with Apple". Same page as the landing page, second view.</p>
+  </li>
+  <li>
+    <div class="frame"><iframe src="numbers/index.html" title="Headly in numbers" loading="lazy"></iframe></div>
+    <h2>3 · Headly in numbers</h2>
+    <p>Four counters with simulated figures; the mark hops with Roles found. <a href="numbers/index.html">Open full size</a></p>
+  </li>
+  <li>
+    <div class="frame"><iframe src="clock/index.html" title="Around the clock, New York" loading="lazy"></iframe></div>
+    <h2>4 · Around the clock</h2>
+    <p>One clock that moves smoothly through seven time zones, city and offset underneath. <a href="clock/index.html">Open full size</a></p>
+  </li>
+  <li>
+    <div class="frame"><iframe src="reviews/index.html" title="Reviews" loading="lazy"></iframe></div>
+    <h2>5 · Reviews</h2>
+    <p>One review at a time, rising in. Eight quotes, each under the name of the person who approved it. <a href="reviews/index.html">Open full size</a></p>
+  </li>
+</ul>
+<script>
+  // Scale each 1280 x 800 page down to the width of its frame.
+  (function () {
+    function fit(frame) {
+      frame.querySelector('iframe').style.transform = 'scale(' + frame.clientWidth / 1280 + ')';
+    }
+    var frames = document.querySelectorAll('.frame');
+    if (window.ResizeObserver) {
+      var watch = new ResizeObserver(function (entries) { entries.forEach(function (e) { fit(e.target); }); });
+      frames.forEach(function (frame) { watch.observe(frame); });
+    }
+    function all() { frames.forEach(fit); }
+    window.addEventListener('resize', all);
+    all();
+  })();
+</script>
+</body>
+</html>

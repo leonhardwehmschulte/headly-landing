@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Headly — Around the clock, by time zone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* Tokens from the Headly design system (DesignSystem/project/tokens.json). */
+  :root {
+    --background: #0a0a0a;
+    --label: #ffffff;
+    --muted: #b3b3b3;
+    --track: rgba(255, 255, 255, .14);
+    --font-brand: "Instrument Sans", system-ui, sans-serif;
+    --font-system: -apple-system, "SF Pro Text", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: 40px 24px;
+    background: var(--background);
+    color: var(--label);
+    font-family: var(--font-system);
+    text-align: center;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--font-brand);
+    font-size: clamp(28px, 6vw, 52px);
+    font-weight: 700;
+    letter-spacing: -.035em;
+    line-height: 1.05;
+  }
+  .lead { margin: 14px 0 0; max-width: 30em; font-size: 17px; line-height: 22px; color: var(--muted); text-wrap: balance; }
+  .zones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 40px 28px;
+    width: min(100%, 1180px);
+    margin: clamp(40px, 9dvh, 80px) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .zones li { flex: 0 1 200px; min-width: 132px; }
+  .zones svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .ring { fill: none; stroke: var(--track); stroke-width: 1.5; }
+  .tick { stroke: var(--muted); stroke-width: 2; stroke-linecap: round; opacity: .55; }
+  .tick.quarter { stroke: var(--label); opacity: 1; }
+  .time { fill: var(--label); font-size: 44px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  .head { fill: var(--label); }
+  .halo { fill: var(--background); }
+  .city { margin: 18px 0 0; font-size: 17px; line-height: 22px; font-weight: 600; }
+  @media (max-width: 560px) {
+    .zones { gap: 32px 20px; }
+    .zones li { flex: 0 1 calc(50% - 10px); min-width: 0; max-width: 170px; }
+  }
+  .offset { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--muted); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<h1>Around the clock</h1>
+<p class="lead">Somewhere it is always working hours. Headly keeps searching in every one of them.</p>
+<ul class="zones" id="zones"></ul>
+<script>
+  // The time zones shown, west to east. Add, remove or reorder freely.
+  var HEADLY_ZONES = [
+    { city: 'San Francisco', zone: 'America/Los_Angeles' },
+    { city: 'New York', zone: 'America/New_York' },
+    { city: 'London', zone: 'Europe/London' },
+    { city: 'Berlin', zone: 'Europe/Berlin' },
+    { city: 'Tokyo', zone: 'Asia/Tokyo' }
+  ];
+  (function () {
+    var NS = 'http://www.w3.org/2000/svg';
+    var C = 120, R = 100;
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var list = document.getElementById('zones');
+    function el(name, attrs, parent) {
+      var node = document.createElementNS(NS, name);
+      for (var key in attrs) node.setAttribute(key, attrs[key]);
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+    var dials = HEADLY_ZONES.map(function (entry, n) {
+      var item = document.createElement('li');
+      var svg = el('svg', { viewBox: '0 0 240 240', role: 'img', 'aria-label': 'Clock for ' + entry.city });
+      el('circle', { 'class': 'ring', cx: C, cy: C, r: R }, svg);
+      for (var i = 0; i < 12; i++) {
+        var a = i * Math.PI / 6, inner = i % 3 === 0 ? R - 16 : R - 12;
+        el('line', {
+          'class': i % 3 === 0 ? 'tick quarter' : 'tick',
+          x1: C + Math.sin(a) * inner, y1: C - Math.cos(a) * inner,
+          x2: C + Math.sin(a) * (R - 7), y2: C - Math.cos(a) * (R - 7)
+        }, svg);
+      }
+      var time = el('text', { 'class': 'time', x: C, y: C + 2, 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, svg);
+      // The mark: upright, eyes cut out by a mask so they can glance.
+      var defs = el('defs', {}, svg);
+      var mask = el('mask', { id: 'eyes-' + n, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: 120, height: 120 }, defs);
+      el('rect', { width: 120, height: 120, fill: '#fff' }, mask);
+      var eyes = el('g', {}, mask);
+      el('rect', { x: 60, y: 36, width: 15, height: 32, rx: 7.5, fill: '#000' }, eyes);
+      el('rect', { x: 84, y: 36, width: 15, height: 32, rx: 7.5, fill: '#000' }, eyes);
+      var mark = el('g', {}, svg);
+      el('circle', { 'class': 'halo', r: 25 }, mark);
+      var head = el('g', { transform: 'translate(-19.8 -19.8) scale(.33)' }, mark);
+      el('circle', { 'class': 'head', cx: 60, cy: 60, r: 58, mask: 'url(#eyes-' + n + ')' }, head);
+      item.appendChild(svg);
+      var city = document.createElement('p');
+      city.className = 'city';
+      city.textContent = entry.city;
+      var offset = document.createElement('p');
+      offset.className = 'offset';
+      item.appendChild(city);
+      item.appendChild(offset);
+      list.appendChild(item);
+      return {
+        time: time, mark: mark, eyes: eyes, offset: offset, shown: '',
+        clock: new Intl.DateTimeFormat('en-GB', { timeZone: entry.zone, hour: '2-digit', minute: '2-digit', hour12: false }),
+        name: new Intl.DateTimeFormat('en-US', { timeZone: entry.zone, timeZoneName: 'shortOffset' })
+      };
+    });
+    function draw() {
+      var now = new Date();
+      // One lap a minute on every dial, in step. Under reduced motion it steps once a second.
+      var seconds = now.getSeconds() + (calm.matches ? 0 : now.getMilliseconds() / 1000);
+      var a = seconds / 60 * 2 * Math.PI;
+      var place = 'translate(' + (C + Math.sin(a) * R).toFixed(2) + ' ' + (C - Math.cos(a) * R).toFixed(2) + ')';
+      // The eyes look where the head is going: right across the top, left across the bottom.
+      var glance = 'translate(' + (-19.5 + 19.5 * Math.cos(a)).toFixed(2) + ' 0)';
+      dials.forEach(function (dial) {
+        dial.mark.setAttribute('transform', place);
+        dial.eyes.setAttribute('transform', glance);
+        var text = dial.clock.format(now);
+        if (text === dial.shown) return;
+        dial.shown = text;
+        dial.time.textContent = text;
+        var parts = dial.name.formatToParts(now).filter(function (p) { return p.type === 'timeZoneName'; });
+        dial.offset.textContent = parts.length ? parts[0].value.replace('-', '−') : '';
+      });
+      if (!calm.matches) requestAnimationFrame(draw);
+    }
+    draw();
+    setInterval(function () { if (calm.matches) draw(); }, 1000);
+    calm.addEventListener('change', draw);
+  })();
+</script>
+</body>
+</html>

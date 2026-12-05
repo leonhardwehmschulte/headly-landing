@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Headly — Around the clock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* Tokens from the Headly design system (DesignSystem/project/tokens.json). */
+  :root {
+    --background: #0a0a0a;
+    --label: #ffffff;
+    --muted: #b3b3b3;
+    --track: rgba(255, 255, 255, .14);
+    --font-brand: "Instrument Sans", system-ui, sans-serif;
+    --font-system: -apple-system, "SF Pro Text", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: 24px;
+    background: var(--background);
+    color: var(--label);
+    font-family: var(--font-system);
+    text-align: center;
+    -webkit-font-smoothing: antialiased;
+  }
+  .clock {
+    display: block;
+    width: min(72vw, 52dvh, 440px);
+    height: auto;
+    overflow: visible;
+  }
+  .ring { fill: none; stroke: var(--track); stroke-width: 1.5; }
+  .ticks line { stroke: var(--muted); stroke-width: 2; stroke-linecap: round; opacity: .55; }
+  .ticks line.quarter { stroke: var(--label); opacity: 1; }
+  .time {
+    fill: var(--label);
+    font-family: var(--font-system);
+    font-size: 54px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.02em;
+  }
+  .status { fill: var(--muted); font-family: var(--font-system); font-size: 15px; }
+  .head { fill: var(--label); }
+  .halo { fill: var(--background); }
+  h1 {
+    margin: clamp(28px, 6dvh, 56px) 0 0;
+    font-family: var(--font-brand);
+    font-size: clamp(28px, 6vw, 52px);
+    font-weight: 700;
+    letter-spacing: -.035em;
+    line-height: 1.05;
+  }
+  p {
+    margin: 14px 0 0;
+    max-width: 30em;
+    font-size: 17px;
+    line-height: 22px;
+    color: var(--muted);
+    text-wrap: balance;
+  }
+</style>
+</head>
+<body>
+<svg class="clock" viewBox="0 0 400 400" role="img" aria-labelledby="clock-title">
+  <title id="clock-title">A clock showing the current time. The Headly mark travels around it once a minute.</title>
+  <defs>
+    <mask id="eyes" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
+      <rect width="120" height="120" fill="#fff"/>
+      <g id="eye-pair">
+        <rect x="60" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+        <rect x="84" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+      </g>
+    </mask>
+  </defs>
+  <circle class="ring" cx="200" cy="200" r="168"/>
+  <g class="ticks" id="ticks"></g>
+  <text class="time" id="time" x="200" y="204" text-anchor="middle" dominant-baseline="middle">00:00:00</text>
+  <text class="status" x="200" y="250" text-anchor="middle">Headly is searching</text>
+  <!-- The mark stays upright; only its position and its eyes move. -->
+  <g id="mark">
+    <circle class="halo" r="34"/>
+    <g transform="translate(-27 -27) scale(.45)">
+      <circle class="head" cx="60" cy="60" r="58" mask="url(#eyes)"/>
+    </g>
+  </g>
+</svg>
+<h1>Around the clock</h1>
+<p>Headly keeps finding roles and drafting answers, day and night. You decide when you are ready.</p>
+<script>
+  (function () {
+    var NS = 'http://www.w3.org/2000/svg';
+    var C = 200, R = 168;
+    var ticks = document.getElementById('ticks');
+    for (var i = 0; i < 12; i++) {
+      var a = i * Math.PI / 6;
+      var inner = i % 3 === 0 ? R - 22 : R - 16;
+      var line = document.createElementNS(NS, 'line');
+      line.setAttribute('x1', C + Math.sin(a) * inner);
+      line.setAttribute('y1', C - Math.cos(a) * inner);
+      line.setAttribute('x2', C + Math.sin(a) * (R - 10));
+      line.setAttribute('y2', C - Math.cos(a) * (R - 10));
+      if (i % 3 === 0) line.setAttribute('class', 'quarter');
+      ticks.appendChild(line);
+    }
+    var mark = document.getElementById('mark');
+    var eyes = document.getElementById('eye-pair');
+    var time = document.getElementById('time');
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var shown = '';
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+    function draw() {
+      var now = new Date();
+      var text = two(now.getHours()) + ':' + two(now.getMinutes()) + ':' + two(now.getSeconds());
+      if (text !== shown) { time.textContent = text; shown = text; }
+      // One lap a minute, like a second hand. Under reduced motion it steps once a second.
+      var seconds = now.getSeconds() + (calm.matches ? 0 : now.getMilliseconds() / 1000);
+      var a = seconds / 60 * 2 * Math.PI;
+      mark.setAttribute('transform', 'translate(' + (C + Math.sin(a) * R).toFixed(2) + ' ' + (C - Math.cos(a) * R).toFixed(2) + ')');
+      // The eyes look where the head is going: right across the top, left across the bottom.
+      eyes.setAttribute('transform', 'translate(' + (-19.5 + 19.5 * Math.cos(a)).toFixed(2) + ' 0)');
+      if (!calm.matches) requestAnimationFrame(draw);
+    }
+    draw();
+    setInterval(function () { if (calm.matches) draw(); }, 1000);
+    calm.addEventListener('change', draw);
+  })();
+</script>
+</body>
+</html>
