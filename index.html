@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Headly — Full landing page</title>
+<meta name="description" content="Headly finds the roles, drafts your answers and applies once you approve.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;700&display=swap" rel="stylesheet">
+<script>document.documentElement.className += ' js';</script>
+<style>
+  /* Tokens from the Headly design system (DesignSystem/project/tokens.json). */
+  :root {
+    --background: #0a0a0a;
+    --label: #ffffff;
+    --muted: #b3b3b3;
+    --surface: #1c1c1e;
+    --separator: rgba(255, 255, 255, .14);
+    --font-brand: "Instrument Sans", system-ui, sans-serif;
+    --font-system: -apple-system, "SF Pro Text", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  /* The page scrolls one screen at a time on large screens, and freely on small ones. */
+  html { background: var(--background); scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+  @media (max-width: 900px), (max-height: 700px) { html { scroll-snap-type: y proximity; } }
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--label);
+    font-family: var(--font-system);
+    text-align: center;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  .panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 84px 24px 56px;
+    scroll-snap-align: start;
+  }
+  .inner { display: flex; flex-direction: column; align-items: center; width: 100%; }
+  /* Each screen rises in the first time it scrolls into view. */
+  .js .inner { transition: opacity .6s ease-out, transform .6s cubic-bezier(.2, .7, .3, 1); }
+  .js .panel:not(.seen) .inner { opacity: 0; transform: translateY(16px); }
+
+  /* The mark. Its eyes are cut out by a mask so they can move. */
+  .eyes { transition: transform .3s cubic-bezier(.3, 1.4, .5, 1); }
+  .glance-left .eyes, .look-left .eyes { transform: translateX(-39px); }
+  .mark { display: block; width: 56px; height: 56px; fill: currentColor; cursor: pointer; border-radius: 50%; -webkit-tap-highlight-color: transparent; }
+  .mark:focus-visible { outline: 2px solid var(--label); outline-offset: 4px; }
+  .lockup {
+    display: flex;
+    align-items: center;
+    gap: .2em;
+    margin: 0;
+    font-family: var(--font-brand);
+    font-weight: 700;
+    letter-spacing: -.045em;
+    line-height: 1;
+    text-decoration: none;
+  }
+  .lockup svg { width: .914em; height: .914em; flex: none; fill: currentColor; }
+  .lockup span { padding-bottom: .13em; }
+  a.lockup { border-radius: 8px; }
+  a.lockup:focus-visible, .apple:focus-visible { outline: 2px solid var(--label); outline-offset: 5px; }
+
+  /* Top bar: the brand appears once the first screen is left behind. */
+  .bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 56px;
+    padding: 0 max(16px, 2.2vw);
+    background: rgba(10, 10, 10, .72);
+    -webkit-backdrop-filter: saturate(1.6) blur(16px);
+    backdrop-filter: saturate(1.6) blur(16px);
+  }
+  .bar .lockup { margin-right: auto; font-size: 22px; transition: opacity .25s ease-out, visibility 0s; }
+  body[data-at="home"] .bar .lockup { visibility: hidden; opacity: 0; transition: opacity .25s ease-out, visibility 0s .25s; }
+  .bar nav { display: flex; gap: 4px; }
+  .bar nav a {
+    padding: 8px 12px;
+    border-radius: 9999px;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color .2s ease-out;
+  }
+  .bar nav a:hover, .bar nav a[aria-current="true"] { color: var(--label); }
+  .bar-signin {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    margin-left: 6px;
+    padding: 0 16px;
+    border-radius: 9999px;
+    background: var(--surface);
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: opacity .2s ease-out;
+  }
+  .bar-signin:hover { opacity: .82; }
+  .bar a:focus-visible, .footer a:focus-visible, .cue:focus-visible { outline: 2px solid var(--label); outline-offset: 2px; }
+  @media (max-width: 560px) { .bar nav { display: none; } }
+
+  /* Shared type. */
+  .title {
+    margin: 0;
+    font-family: var(--font-brand);
+    font-size: clamp(28px, 5.4vw, 48px);
+    font-weight: 700;
+    letter-spacing: -.035em;
+    line-height: 1.05;
+  }
+  .mark + .title { margin-top: 20px; }
+  .lead { margin: 14px 0 0; max-width: 30em; font-size: 17px; line-height: 22px; color: var(--muted); text-wrap: balance; }
+
+  /* 1. Landing page. */
+  #home .lockup { font-size: clamp(64px, 15vw, 140px); }
+  .slogan {
+    margin: .5em 0 0;
+    font-family: var(--font-brand);
+    font-size: clamp(20px, 3.8vw, 36px);
+    font-weight: 500;
+    letter-spacing: -.01em;
+    line-height: 1.15;
+    color: var(--muted);
+  }
+  .pitch { margin: 28px 0 0; max-width: 30em; font-size: 17px; line-height: 22px; color: var(--muted); text-wrap: balance; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 36px; }
+  .cta, .quiet {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 140px;
+    min-height: 48px;
+    padding: 0 28px;
+    border-radius: 9999px;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: opacity .2s ease-out;
+  }
+  .cta { background: var(--label); color: var(--background); }
+  .quiet { background: var(--surface); color: var(--label); }
+  .cta:hover, .quiet:hover { opacity: .82; }
+  .cta:focus-visible, .quiet:focus-visible { outline: 2px solid var(--label); outline-offset: 3px; }
+  .cue {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-left: -22px;
+    border-radius: 50%;
+    color: var(--muted);
+    transition: color .2s ease-out;
+  }
+  .cue:hover { color: var(--label); }
+  .cue svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* 2. How it works: three steps, in words only. */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 48px;
+    width: min(100%, 1040px);
+    margin: clamp(40px, 9dvh, 88px) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .steps > li { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+  .step-n {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px var(--separator);
+    font-size: 15px;
+    line-height: 1;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  .steps h3 {
+    margin: 20px 0 0;
+    font-family: var(--font-brand);
+    font-size: clamp(22px, 2.5vw, 30px);
+    font-weight: 700;
+    letter-spacing: -.025em;
+    line-height: 1.15;
+  }
+  .steps p { margin: 10px 0 0; max-width: 22ch; font-size: 17px; line-height: 22px; color: var(--muted); text-wrap: balance; }
+  /* The steps come in one after the other. */
+  .js .steps > li { transition: opacity .6s ease-out, transform .6s cubic-bezier(.2, .7, .3, 1); transition-delay: calc(var(--i) * .14s + .1s); }
+  .js .panel:not(.seen) .steps > li { opacity: 0; transform: translateY(14px); }
+  @media (max-width: 900px) {
+    .steps { grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
+  }
+
+  /* 3. Headly in numbers. */
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: min(100%, 1040px);
+    margin: clamp(36px, 8dvh, 72px) 0 0;
+  }
+  .figures > div { display: flex; flex-direction: column-reverse; gap: 8px; min-width: 0; padding: 4px 16px; }
+  .figures > div + div { border-left: 1px solid var(--separator); }
+  .figures dt { font-size: 15px; line-height: 20px; color: var(--muted); }
+  .figures dd {
+    margin: 0;
+    font-size: clamp(34px, 5.6vw, 68px);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.03em;
+    line-height: 1;
+  }
+  @media (max-width: 720px) {
+    .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 36px; }
+    .figures > div:nth-child(odd) { border-left: 0; }
+  }
+
+  /* 4. Around the clock. */
+  .dial { width: min(72vw, 48dvh, 400px); margin: clamp(24px, 5dvh, 44px) 0 0; }
+  .dial svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .ring-line { fill: none; stroke: var(--separator); stroke-width: 1.5; }
+  .tick { stroke: var(--muted); stroke-width: 2; stroke-linecap: round; opacity: .55; }
+  .tick.quarter { stroke: var(--label); opacity: 1; }
+  .time { fill: var(--label); font-size: 32px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  .status { fill: var(--muted); font-size: 11px; }
+  .head { fill: var(--label); }
+  .halo { fill: var(--background); }
+  .city { margin: 18px 0 0; font-size: 17px; line-height: 22px; font-weight: 600; }
+  .offset { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  /* The time, city and offset fade out and back in when the time zone changes. */
+  .time, .city, .offset { transition: opacity .45s ease-in-out; }
+  .changing .time, .changing .city, .changing .offset { opacity: 0; }
+
+  /* 5. Reviews: one at a time. It rises in, holds, and fades before the next. */
+  .stage { display: grid; align-items: center; width: min(100%, 760px); min-height: 15em; margin: clamp(28px, 6dvh, 56px) 0 0; }
+  figure { margin: 0; transition: opacity .5s ease-out, transform .5s cubic-bezier(.2, .7, .3, 1); }
+  figure.away { opacity: 0; transform: translateY(14px); }
+  blockquote {
+    margin: 0;
+    font-family: var(--font-brand);
+    font-size: clamp(22px, 3.6vw, 34px);
+    font-weight: 500;
+    letter-spacing: -.02em;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  figcaption { margin: 22px 0 0; font-size: 15px; line-height: 20px; color: var(--muted); }
+  figcaption b { color: var(--label); font-weight: 600; }
+
+  /* 6. Sign in. It shares the last screen with the footer, whose height the script measures. */
+  #sign-in { min-height: calc(100vh - var(--footer, 190px)); min-height: calc(100dvh - var(--footer, 190px)); }
+  #sign-in .lockup { font-size: 28px; }
+  .signin-title { margin: 24px 0 0; font-size: clamp(28px, 6vw, 34px); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; text-wrap: balance; }
+  .signin-text { margin: 12px 0 0; max-width: 33ch; font-size: 17px; line-height: 22px; color: var(--muted); text-wrap: pretty; }
+  .apple { display: inline-grid; place-items: center; width: 208px; min-height: 44px; margin-top: 24px; padding: 0; border: 0; border-radius: 7px; background: #fff; cursor: pointer; }
+  .apple img { display: block; width: 100%; height: auto; }
+
+  /* Footer. */
+  .footer { padding: 44px 24px 36px; border-top: 1px solid var(--separator); text-align: left; scroll-snap-align: end; }
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 28px 48px;
+    width: min(100%, 1120px);
+    margin: 0 auto;
+  }
+  .footer .lockup { font-size: 24px; }
+  .footer-slogan { margin: 10px 0 0; font-family: var(--font-brand); font-size: 15px; line-height: 20px; font-weight: 500; color: var(--muted); }
+  .footer nav { display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: 15px; line-height: 20px; }
+  .footer nav a { color: var(--muted); text-decoration: none; transition: color .2s ease-out; }
+  .footer nav a:hover { color: var(--label); }
+  .fine { width: min(100%, 1120px); margin: 32px auto 0; font-size: 13px; line-height: 18px; color: var(--muted); }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .js .inner, .js .steps > li, .eyes, .cta, .quiet, .time, .city, .offset, figure, .bar .lockup { transition: none; }
+    .js .panel:not(.seen) .inner, .js .panel:not(.seen) .steps > li { opacity: 1; transform: none; }
+    figure.away { transform: none; }
+  }
+</style>
+</head>
+<body data-at="home">
+<header class="bar">
+  <a class="lockup" href="#home" aria-label="Headly, back to the top">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <mask id="eyes-bar">
+          <rect width="120" height="120" fill="#fff"/>
+          <g class="eyes">
+            <rect x="60" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+            <rect x="84" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+          </g>
+        </mask>
+      </defs>
+      <circle cx="60" cy="60" r="58" mask="url(#eyes-bar)"/>
+    </svg>
+    <span aria-hidden="true">Headly</span>
+  </a>
+  <nav aria-label="Page">
+    <a href="#how">How it works</a>
+    <a href="#reviews">Reviews</a>
+  </nav>
+  <a class="bar-signin" href="#sign-in">Sign in</a>
+</header>
+
+<main>
+<section class="panel seen" id="home">
+  <div class="inner">
+    <h1 class="lockup" aria-label="Headly">
+      <svg viewBox="0 0 120 120" role="button" tabindex="0" aria-label="Move Headly's eyes" style="cursor:pointer;border-radius:50%">
+        <defs>
+          <mask id="eyes-home">
+            <rect width="120" height="120" fill="#fff"/>
+            <g class="eyes">
+              <rect x="60" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+              <rect x="84" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+            </g>
+          </mask>
+        </defs>
+        <circle cx="60" cy="60" r="58" mask="url(#eyes-home)"/>
+      </svg>
+      <span aria-hidden="true">Headly</span>
+    </h1>
+    <p class="slogan">Your AI headhunter</p>
+    <p class="pitch">It finds the roles and drafts your answers. You approve. Headly applies.</p>
+    <div class="actions">
+      <a class="cta" href="#sign-in">Get started</a>
+      <a class="quiet" href="#sign-in">Sign in</a>
+    </div>
+  </div>
+  <a class="cue" href="#how" aria-label="How it works">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+  </a>
+</section>
+
+<section class="panel" id="how">
+  <div class="inner">
+    <h2 class="title">How it works</h2>
+    <ol class="steps" role="list">
+      <li style="--i:0">
+        <span class="step-n" aria-hidden="true">1</span>
+        <h3>Headly finds<br>the roles</h3>
+        <p>It searches day and night for roles that fit you.</p>
+      </li>
+      <li style="--i:1">
+        <span class="step-n" aria-hidden="true">2</span>
+        <h3>It drafts<br>your answers</h3>
+        <p>Every question gets a draft you can edit.</p>
+      </li>
+      <li style="--i:2">
+        <span class="step-n" aria-hidden="true">3</span>
+        <h3>You approve.<br>Headly applies.</h3>
+        <p>Nothing goes out without your yes.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="panel" id="numbers">
+  <div class="inner">
+    <svg class="mark" id="numbers-mark" viewBox="0 0 120 120" role="button" tabindex="0" aria-pressed="false" aria-label="Headly. Move its eyes">
+      <defs>
+        <mask id="eyes-numbers">
+          <rect width="120" height="120" fill="#fff"/>
+          <g class="eyes">
+            <rect x="60" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+            <rect x="84" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+          </g>
+        </mask>
+      </defs>
+      <circle cx="60" cy="60" r="58" mask="url(#eyes-numbers)"/>
+    </svg>
+    <h2 class="title">Headly in numbers</h2>
+    <dl class="figures" id="figures"></dl>
+  </div>
+</section>
+
+<section class="panel" id="clock">
+  <div class="inner" id="clock-frame">
+    <h2 class="title">Around the clock</h2>
+    <p class="lead">Headly keeps finding roles and drafting answers, day and night.</p>
+    <div class="dial">
+      <svg viewBox="0 0 240 240" role="img" id="dial" aria-label="Clock for New York">
+        <defs>
+          <mask id="eyes-clock" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
+            <rect width="120" height="120" fill="#fff"/>
+            <g id="clock-eyes">
+              <rect x="60" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+              <rect x="84" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+            </g>
+          </mask>
+        </defs>
+        <circle class="ring-line" cx="120" cy="120" r="100"/>
+        <g id="ticks"></g>
+        <text class="time" id="time" x="120" y="118" text-anchor="middle" dominant-baseline="middle"></text>
+        <text class="status" x="120" y="150" text-anchor="middle">Headly is searching</text>
+        <!-- The mark stays upright; only its position and its eyes move. -->
+        <g id="clock-mark" role="button" tabindex="0" aria-label="Headly. Move its eyes" style="cursor:pointer;outline:none" transform="translate(120 20)">
+          <circle class="halo" r="25"/>
+          <g transform="translate(-19.8 -19.8) scale(.33)">
+            <circle class="head" cx="60" cy="60" r="58" mask="url(#eyes-clock)"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <p class="city" id="city">New York</p>
+    <p class="offset" id="offset"></p>
+  </div>
+</section>
+
+<section class="panel" id="reviews">
+  <div class="inner">
+    <svg class="mark" viewBox="0 0 120 120" role="button" tabindex="0" aria-pressed="false" aria-label="Headly. Move its eyes">
+      <defs>
+        <mask id="eyes-reviews">
+          <rect width="120" height="120" fill="#fff"/>
+          <g class="eyes">
+            <rect x="60" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+            <rect x="84" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+          </g>
+        </mask>
+      </defs>
+      <circle cx="60" cy="60" r="58" mask="url(#eyes-reviews)"/>
+    </svg>
+    <h2 class="title">What people say</h2>
+    <div class="stage" aria-live="polite">
+      <figure id="review">
+        <blockquote id="quote"></blockquote>
+        <figcaption><b id="who"></b><span id="role"></span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="sign-in">
+  <div class="inner">
+    <a class="lockup" href="#home" aria-label="Headly, back to the top">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <defs>
+          <mask id="eyes-mini">
+            <rect width="120" height="120" fill="#fff"/>
+            <g class="eyes">
+              <rect x="60" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+              <rect x="84" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+            </g>
+          </mask>
+        </defs>
+        <circle cx="60" cy="60" r="58" mask="url(#eyes-mini)"/>
+      </svg>
+      <span aria-hidden="true">Headly</span>
+    </a>
+    <h2 class="signin-title">Your Headly workspace</h2>
+    <p class="signin-text">Sign in or create a private workspace with your Apple account.</p>
+    <button class="apple" type="button" aria-label="Continue with Apple"><img src="apple-continue-white.png" alt="" width="208" height="44"></button>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <a class="lockup" href="#home" aria-label="Headly, back to the top">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <mask id="eyes-foot">
+              <rect width="120" height="120" fill="#fff"/>
+              <g class="eyes">
+                <rect x="60" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+                <rect x="84" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+              </g>
+            </mask>
+          </defs>
+          <circle cx="60" cy="60" r="58" mask="url(#eyes-foot)"/>
+        </svg>
+        <span aria-hidden="true">Headly</span>
+      </a>
+      <p class="footer-slogan">Your AI headhunter</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="#how">How it works</a>
+      <a href="#numbers">Headly in numbers</a>
+      <a href="#clock">Around the clock</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#sign-in">Sign in</a>
+    </nav>
+  </div>
+  <p class="fine">© 2026 Headly</p>
+</footer>
+
+<script>
+  // Each screen can register something to start the first time it scrolls into view.
+  var HEADLY_START = {};
+  var HEADLY_CALM = window.matchMedia('(prefers-reduced-motion: reduce)');
+</script>
+
+<script>
+  // The lockup's mark glances toward the pointer, as it glances toward the navigation in the
+  // app. Click or tap the big mark and its eyes look the other way; following the pointer
+  // pauses until the pointer leaves the mark.
+  (function () {
+    var held = null;
+    window.addEventListener('pointermove', function (event) {
+      if (event.pointerType === 'touch') return;
+      document.querySelectorAll('.lockup').forEach(function (lockup) {
+        if (lockup === held) return;
+        var box = lockup.querySelector('svg').getBoundingClientRect();
+        if (!box.width) return;
+        lockup.classList.toggle('glance-left', event.clientX < box.left + box.width / 2);
+      });
+    }, { passive: true });
+    var home = document.querySelector('#home .lockup');
+    var mark = home.querySelector('svg');
+    function look() { home.classList.toggle('glance-left'); held = home; }
+    mark.addEventListener('click', look);
+    mark.addEventListener('keydown', function (event) {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      look();
+    });
+    mark.addEventListener('pointerleave', function () { held = null; });
+    // The small marks above the titles: click, tap, Enter or Space and the eyes look the other way.
+    document.querySelectorAll('svg.mark').forEach(function (small) {
+      function flip() {
+        var left = small.classList.toggle('look-left');
+        small.setAttribute('aria-pressed', left ? 'true' : 'false');
+      }
+      small.addEventListener('click', flip);
+      small.addEventListener('keydown', function (event) {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        flip();
+      });
+    });
+  })();
+</script>
+
+<script>
+  // Headly in numbers. The figures are simulated: each starts at `start` and grows by one every
+  // `every` seconds, beginning when the screen first scrolls into view. To show real numbers,
+  // put the real totals in `start` and set `every` to 0 to stop the simulated growth.
+  var HEADLY_NUMBERS = [
+    { label: 'Roles found', start: 412, every: 0.5, hop: true },
+    { label: 'Answers drafted', start: 268, every: 1 },
+    { label: 'Applications sent', start: 143, every: 1.5 },
+    { label: 'People signed up', start: 106, every: 15 }
+  ];
+  (function () {
+    var list = document.getElementById('figures');
+    var format = new Intl.NumberFormat('en-US');
+    // The mark hops up and down in place each time a figure marked `hop` goes up.
+    var mark = document.getElementById('numbers-mark');
+    function hop() {
+      if (HEADLY_CALM.matches || !mark.animate) return;
+      mark.animate([
+        { transform: 'translateY(0)', easing: 'cubic-bezier(.2,.7,.4,1)' },
+        { transform: 'translateY(-12px)', easing: 'cubic-bezier(.6,0,.8,.3)' },
+        { transform: 'translateY(0)' }
+      ], { duration: 380 });
+    }
+    var rows = HEADLY_NUMBERS.map(function (figure) {
+      var row = document.createElement('div');
+      var term = document.createElement('dt');
+      var cell = document.createElement('dd');
+      term.textContent = figure.label;
+      cell.textContent = format.format(figure.start);
+      row.appendChild(term);
+      row.appendChild(cell);
+      list.appendChild(row);
+      return { figure: figure, cell: cell, value: figure.start };
+    });
+    HEADLY_START.numbers = function () {
+      rows.forEach(function (row) {
+        if (!row.figure.every) return;
+        setInterval(function () {
+          row.value += 1;
+          row.cell.textContent = format.format(row.value);
+          if (row.figure.hop) hop();
+        }, row.figure.every * 1000);
+      });
+    };
+  })();
+</script>
+
+<script>
+  // Around the clock. One clock that moves through these time zones in turn, staying on each
+  // for `HEADLY_HOLD` seconds. The mark circles the dial once a minute.
+  var HEADLY_HOLD = 4;
+  var HEADLY_CYCLE = [
+    { city: 'New York', zone: 'America/New_York' },
+    { city: 'London', zone: 'Europe/London' },
+    { city: 'Berlin', zone: 'Europe/Berlin' },
+    { city: 'Dubai', zone: 'Asia/Dubai' },
+    { city: 'Tokyo', zone: 'Asia/Tokyo' },
+    { city: 'Sydney', zone: 'Australia/Sydney' },
+    { city: 'San Francisco', zone: 'America/Los_Angeles' }
+  ];
+  (function () {
+    var NS = 'http://www.w3.org/2000/svg';
+    var C = 120, R = 100;
+    var ticks = document.getElementById('ticks');
+    for (var i = 0; i < 12; i++) {
+      var angle = i * Math.PI / 6, inner = i % 3 === 0 ? R - 16 : R - 12;
+      var line = document.createElementNS(NS, 'line');
+      line.setAttribute('class', i % 3 === 0 ? 'tick quarter' : 'tick');
+      line.setAttribute('x1', C + Math.sin(angle) * inner);
+      line.setAttribute('y1', C - Math.cos(angle) * inner);
+      line.setAttribute('x2', C + Math.sin(angle) * (R - 7));
+      line.setAttribute('y2', C - Math.cos(angle) * (R - 7));
+      ticks.appendChild(line);
+    }
+    var panel = document.getElementById('clock');
+    var frame = document.getElementById('clock-frame');
+    var dial = document.getElementById('dial');
+    var mark = document.getElementById('clock-mark');
+    var eyes = document.getElementById('clock-eyes');
+    var time = document.getElementById('time');
+    var city = document.getElementById('city');
+    var offset = document.getElementById('offset');
+    var clock, zone, shown = '', turn = 0;
+    function show(entry) {
+      clock = new Intl.DateTimeFormat('en-GB', { timeZone: entry.zone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+      zone = new Intl.DateTimeFormat('en-US', { timeZone: entry.zone, timeZoneName: 'shortOffset' });
+      city.textContent = entry.city;
+      dial.setAttribute('aria-label', 'Clock for ' + entry.city);
+      shown = '';
+    }
+    show(HEADLY_CYCLE[0]);
+    // Click, tap, Enter or Space: the eyes look the other way until the next one.
+    var flipped = false, since = 0;
+    function look() { flipped = !flipped; since = performance.now(); draw(); }
+    mark.addEventListener('click', look);
+    mark.addEventListener('keydown', function (event) {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      look();
+    });
+    function draw() {
+      var now = new Date();
+      // One lap a minute, like a second hand. Under reduced motion it steps once a second.
+      var seconds = now.getSeconds() + (HEADLY_CALM.matches ? 0 : now.getMilliseconds() / 1000);
+      var a = seconds / 60 * 2 * Math.PI;
+      mark.setAttribute('transform', 'translate(' + (C + Math.sin(a) * R).toFixed(2) + ' ' + (C - Math.cos(a) * R).toFixed(2) + ')');
+      // The eyes look where the head is going: right across the top, left across the bottom.
+      // After a click they ease to the mirror image over 0.3s.
+      var glance = -19.5 + 19.5 * Math.cos(a);
+      var t = HEADLY_CALM.matches ? 1 : Math.min((performance.now() - since) / 300, 1);
+      var blend = since ? (flipped ? t : 1 - t) : 0;
+      eyes.setAttribute('transform', 'translate(' + (glance + (-39 - 2 * glance) * blend).toFixed(2) + ' 0)');
+      var text = clock.format(now);
+      if (text === shown) return;
+      shown = text;
+      time.textContent = text;
+      var parts = zone.formatToParts(now).filter(function (part) { return part.type === 'timeZoneName'; });
+      offset.textContent = parts.length ? parts[0].value.replace('-', '−') : '';
+    }
+    // The clock only redraws while its screen is on show.
+    var visible = true, pending = 0;
+    function tick() {
+      pending = 0;
+      draw();
+      if (visible && !HEADLY_CALM.matches) pending = requestAnimationFrame(tick);
+    }
+    function wake() { if (!pending) tick(); }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[entries.length - 1].isIntersecting;
+        if (visible) wake();
+      }).observe(panel);
+    }
+    wake();
+    setInterval(function () { if (visible && HEADLY_CALM.matches) draw(); }, 1000);
+    // Move to the next time zone: fade out, swap, fade back in.
+    setInterval(function () {
+      turn = (turn + 1) % HEADLY_CYCLE.length;
+      if (HEADLY_CALM.matches) { show(HEADLY_CYCLE[turn]); draw(); return; }
+      frame.classList.add('changing');
+      setTimeout(function () {
+        show(HEADLY_CYCLE[turn]);
+        draw();
+        frame.classList.remove('changing');
+      }, 450);
+    }, HEADLY_HOLD * 1000);
+  })();
+</script>
+
+<script>
+  // Reviews, one at a time, each for `hold` seconds, starting when the screen first scrolls
+  // into view. Each quote is shown under the name of the person who approved it (confirmed by
+  // the Headly owner on 2026-12-04). Add `role` to an entry to show a job title after the name.
+  var HEADLY_REVIEWS = {
+    hold: 6,
+    reviews: [
+      { quote: 'I used to lose my Sundays to job boards. Now I open Headly on Monday, read what it found and say yes or no.', who: 'Adam Holets' },
+      { quote: 'The drafted answers sound like me on a good day. I change a sentence or two and approve.', who: 'Mathias Severin' },
+      { quote: 'Nothing goes out without my yes. That was the part I needed before I trusted it.', who: 'Zoe Hympendahl' },
+      { quote: 'It found two roles I would never have searched for. One of them turned into an interview.', who: 'Frieda Borgelt' },
+      { quote: 'Five minutes on the train is enough to get through a week of applications.', who: 'Michael Wehmschulte' },
+      { quote: 'I stopped keeping a spreadsheet of where I applied. Headly just knows.', who: 'Marcus Bengtsson' },
+      { quote: 'It asks me the one question it can’t answer itself, and handles the rest.', who: 'Paula Schwab' },
+      { quote: 'Applying used to take an evening. Now it takes a tap.', who: 'Jill Gray' }
+    ]
+  };
+  (function () {
+    var data = HEADLY_REVIEWS;
+    var figure = document.getElementById('review');
+    var quote = document.getElementById('quote');
+    var who = document.getElementById('who');
+    var role = document.getElementById('role');
+    var at = 0;
+    function show(index) {
+      var review = data.reviews[index];
+      quote.textContent = '“' + review.quote + '”';
+      who.textContent = review.who;
+      role.textContent = review.role ? ' · ' + review.role : '';
+    }
+    show(0);
+    HEADLY_START.reviews = function () {
+      if (data.reviews.length < 2) return;
+      setInterval(function () {
+        at = (at + 1) % data.reviews.length;
+        if (HEADLY_CALM.matches) { show(at); return; }
+        figure.classList.add('away');
+        setTimeout(function () {
+          show(at);
+          figure.classList.remove('away');
+        }, 520);
+      }, data.hold * 1000);
+    };
+  })();
+</script>
+
+<script>
+  // Scrolling. A screen is marked as seen the first time it comes into view (which starts its
+  // counters or reviews), and the top bar follows the screen on show.
+  (function () {
+    var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+    var links = Array.prototype.slice.call(document.querySelectorAll('.bar nav a'));
+    function seen(panel) {
+      panel.classList.add('seen');
+      if (panel.hasAttribute('data-started')) return;
+      panel.setAttribute('data-started', '');
+      if (HEADLY_START[panel.id]) HEADLY_START[panel.id]();
+    }
+    function current(id) {
+      document.body.setAttribute('data-at', id);
+      links.forEach(function (link) {
+        if (link.getAttribute('href') === '#' + id) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+    }
+    // The last screen is the sign-in and the footer together: the sign-in leaves the footer its room.
+    var footer = document.querySelector('.footer');
+    function fit() {
+      document.documentElement.style.setProperty('--footer', footer.getBoundingClientRect().height + 'px');
+    }
+    fit();
+    if ('ResizeObserver' in window) new ResizeObserver(fit).observe(footer);
+    else window.addEventListener('resize', fit);
+    if (!('IntersectionObserver' in window)) {
+      panels.forEach(seen);
+      return;
+    }
+    // Seen: the top of the screen has come up past the lower third of the window.
+    var arrivals = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) { if (entry.isIntersecting) seen(entry.target); });
+    }, { rootMargin: '0px 0px -30% 0px' });
+    // On show: the screen covers the middle of the window.
+    var middle = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) { if (entry.isIntersecting) current(entry.target.id); });
+    }, { rootMargin: '-50% 0px -50% 0px' });
+    panels.forEach(function (panel) { arrivals.observe(panel); middle.observe(panel); });
+  })();
+</script>
+</body>
+</html>
