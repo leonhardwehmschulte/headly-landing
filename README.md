@@ -6,7 +6,7 @@ The landing page for Headly, your AI headhunter, together with the single screen
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The full landing page. One page that scrolls screen by screen: landing, how it works, Headly in numbers, around the clock, what people say, and sign-in with the footer. |
+| `index.html` | The full landing page. One page that scrolls screen by screen: landing, how it works, Headly in numbers, around the clock, what people say, sign-in, and an email sign-up with the footer. |
 | `slides/index.html` | Every screen side by side. |
 | `slides/landing/` | The landing screen, with the Apple sign-in as its second view. |
 | `slides/numbers/` | Headly in numbers. |
@@ -30,5 +30,7 @@ Then open http://localhost:8000.
 - There is no build step. The only outside request is the Instrument Sans font from Google Fonts.
 - The figures under "Headly in numbers" are simulated. Each starts at a fixed value and goes up on a timer. The real totals belong in `HEADLY_NUMBERS`, in `index.html` and in `slides/numbers/index.html`.
 - The "Continue with Apple" button is not connected to a sign-in yet.
+- The email sign-up posts to Headly's form on Formspree, set as `HEADLY_SIGNUP.endpoint` in `index.html`. Formspree emails each sign-up to the Headly inbox. The form sends two fields: `email`, and a fixed `_subject` for that email's subject line.
+- If `endpoint` is empty, or the page runs in a viewer that blocks requests to other sites, the form still checks the address and shows its confirmation, but sends nothing and says so.
 - Visitors who ask their system for reduced motion get the pages without the animations.
 - The deck in `presentation/` is written for Claude's slide viewer. Its files are the source of the slides, not pages that run on their own.

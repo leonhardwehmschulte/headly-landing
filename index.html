@@ -273,13 +273,89 @@
   figcaption { margin: 22px 0 0; font-size: 15px; line-height: 20px; color: var(--muted); }
   figcaption b { color: var(--label); font-weight: 600; }
 
-  /* 6. Sign in. It shares the last screen with the footer, whose height the script measures. */
-  #sign-in { min-height: calc(100vh - var(--footer, 190px)); min-height: calc(100dvh - var(--footer, 190px)); }
+  /* 6. Sign in. */
   #sign-in .lockup { font-size: 28px; }
   .signin-title { margin: 24px 0 0; font-size: clamp(28px, 6vw, 34px); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; text-wrap: balance; }
   .signin-text { margin: 12px 0 0; max-width: 33ch; font-size: 17px; line-height: 22px; color: var(--muted); text-wrap: pretty; }
   .apple { display: inline-grid; place-items: center; width: 208px; min-height: 44px; margin-top: 24px; padding: 0; border: 0; border-radius: 7px; background: #fff; cursor: pointer; }
   .apple img { display: block; width: 100%; height: auto; }
+
+  /* 7. Email sign-up. It shares the last screen with the footer, whose height the script measures. */
+  #updates { min-height: calc(100vh - var(--footer, 190px)); min-height: calc(100dvh - var(--footer, 190px)); }
+  /* The form and its confirmation sit in the same place, so nothing moves when one replaces the other. */
+  .signup-slot { display: grid; width: min(100%, 420px); margin: 28px 0 0; }
+  .signup-slot > * { grid-area: 1 / 1; min-width: 0; }
+  .signup { margin: 0; transition: opacity .25s ease-out, visibility 0s .25s; }
+  .field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 56px;
+    padding: 0 6px 0 22px;
+    border-radius: 9999px;
+    background: var(--surface);
+  }
+  .field:has(input:focus-visible) { outline: 2px solid var(--label); outline-offset: 2px; }
+  .field input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    outline: 0;
+    background: none;
+    color: var(--label);
+    font: inherit;
+    font-size: 17px;
+    line-height: 22px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .field input::placeholder { color: var(--muted); opacity: 1; }
+  .field input:-webkit-autofill { -webkit-text-fill-color: var(--label); box-shadow: 0 0 0 100px var(--surface) inset; caret-color: var(--label); }
+  .field button {
+    flex: none;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 9999px;
+    background: var(--label);
+    color: var(--background);
+    font: inherit;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity .2s ease-out;
+  }
+  .field button:hover { opacity: .82; }
+  .field button:focus-visible { outline: 2px solid var(--label); outline-offset: 3px; }
+  .field button:disabled { opacity: .5; cursor: default; }
+  .signup-note { min-height: 18px; margin: 10px 0 0; font-size: 13px; line-height: 18px; color: var(--muted); }
+  .signup-note.problem { color: #ff453a; }
+  .signup-done {
+    align-self: start;
+    margin: 0;
+    padding-top: 4px;
+    font-size: 17px;
+    line-height: 22px;
+    text-wrap: balance;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+  }
+  .signup-done:focus { outline: 0; }
+  .signup-done b { font-weight: 600; overflow-wrap: anywhere; }
+  .signup-done small { display: block; margin-top: 6px; font-size: 13px; line-height: 18px; color: var(--muted); }
+  .signup-slot.done .signup { opacity: 0; visibility: hidden; }
+  .signup-slot.done .signup-done {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity .4s ease-out .2s, transform .4s cubic-bezier(.2, .7, .3, 1) .2s;
+  }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
   /* Footer. */
   .footer { padding: 44px 24px 36px; border-top: 1px solid var(--separator); text-align: left; scroll-snap-align: end; }
@@ -301,7 +377,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .js .inner, .js .steps > li, .eyes, .cta, .quiet, .time, .city, .offset, figure, .bar .lockup { transition: none; }
+    .js .inner, .js .steps > li, .eyes, .cta, .quiet, .time, .city, .offset, figure, .bar .lockup, .signup, .signup-slot.done .signup-done { transition: none; }
     .js .panel:not(.seen) .inner, .js .panel:not(.seen) .steps > li { opacity: 1; transform: none; }
     figure.away { transform: none; }
   }
@@ -480,6 +556,37 @@
     <h2 class="signin-title">Your Headly workspace</h2>
     <p class="signin-text">Sign in or create a private workspace with your Apple account.</p>
     <button class="apple" type="button" aria-label="Continue with Apple"><img src="apple-continue-white.png" alt="" width="208" height="44"></button>
+  </div>
+</section>
+
+<section class="panel" id="updates">
+  <div class="inner">
+    <svg class="mark" id="updates-mark" viewBox="0 0 120 120" role="button" tabindex="0" aria-pressed="false" aria-label="Headly. Move its eyes">
+      <defs>
+        <mask id="eyes-updates">
+          <rect width="120" height="120" fill="#fff"/>
+          <g class="eyes">
+            <rect x="60" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+            <rect x="84" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+          </g>
+        </mask>
+      </defs>
+      <circle cx="60" cy="60" r="58" mask="url(#eyes-updates)"/>
+    </svg>
+    <h2 class="title">Want to know more?</h2>
+    <p class="lead">Leave your email and we’ll send you more about Headly.</p>
+    <div class="signup-slot" id="signup-slot">
+      <form class="signup" id="signup" novalidate>
+        <input type="hidden" name="_subject" value="New Headly sign-up">
+        <div class="field">
+          <label class="sr-only" for="signup-email">Email address</label>
+          <input id="signup-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Email address" required aria-describedby="signup-note">
+          <button type="submit">Sign up</button>
+        </div>
+        <p class="signup-note" id="signup-note" role="status"></p>
+      </form>
+      <p class="signup-done" id="signup-done" role="status" tabindex="-1"></p>
+    </div>
   </div>
 </section>
 </main>
@@ -758,6 +865,119 @@
 </script>
 
 <script>
+  // Email sign-up. `endpoint` is the address a sign-up is posted to: Headly's form on Formspree,
+  // which emails each sign-up to the Headly inbox. The form sends two fields, `email` and
+  // `_subject` (the subject line of that email). While `endpoint` is empty the form runs as a
+  // preview: it checks the address and shows the confirmation, stores nothing, and says so. It
+  // does the same in a viewer that blocks requests to other sites, such as the Claude preview
+  // of this page.
+  var HEADLY_SIGNUP = { endpoint: 'https://formspree.io/f/myejywol' };
+  (function () {
+    var slot = document.getElementById('signup-slot');
+    var form = document.getElementById('signup');
+    var input = document.getElementById('signup-email');
+    var button = form.querySelector('button');
+    var note = document.getElementById('signup-note');
+    var done = document.getElementById('signup-done');
+    var mark = document.getElementById('updates-mark');
+    var eyes = mark.querySelectorAll('.eyes rect');
+    function say(text, problem) {
+      note.textContent = text;
+      note.classList.toggle('problem', !!problem);
+    }
+    // When a sign-up goes through, the mark does what it does in the app on success: its eyes
+    // narrow into a smile (15 x 19 at y 39) and the head hops once. Under reduced motion only
+    // the eyes change.
+    var smiling = 0, frame = 0;
+    function smile(to) {
+      cancelAnimationFrame(frame);
+      var from = smiling, start = performance.now();
+      (function step(now) {
+        var t = HEADLY_CALM.matches ? 1 : Math.min(Math.max((now - start) / 220, 0), 1);
+        smiling = from + (to - from) * (1 - Math.pow(1 - t, 3));
+        eyes.forEach(function (eye) {
+          eye.setAttribute('height', (32 - 13 * smiling).toFixed(2));
+          eye.setAttribute('y', (36 + 3 * smiling).toFixed(2));
+        });
+        if (t < 1) frame = requestAnimationFrame(step);
+      })(start);
+    }
+    function celebrate() {
+      smile(1);
+      setTimeout(function () { smile(0); }, 2400);
+      if (HEADLY_CALM.matches || !mark.animate) return;
+      mark.animate([
+        { transform: 'translateY(0)', easing: 'cubic-bezier(.2,.7,.4,1)' },
+        { transform: 'translateY(-12px)', easing: 'cubic-bezier(.6,0,.8,.3)' },
+        { transform: 'translateY(0)' }
+      ], { duration: 380 });
+    }
+    // `preview` is the line shown under the confirmation when nothing was sent, or '' when the
+    // sign-up went through.
+    function finish(email, preview) {
+      var address = document.createElement('b');
+      address.textContent = email;
+      done.textContent = '';
+      done.appendChild(document.createTextNode('Thanks. We’ll be in touch at '));
+      done.appendChild(address);
+      done.appendChild(document.createTextNode('.'));
+      if (preview) {
+        var line = document.createElement('small');
+        line.textContent = preview;
+        done.appendChild(line);
+      }
+      slot.classList.add('done');
+      done.focus({ preventScroll: true });
+      celebrate();
+    }
+    // A viewer that only previews the page can block requests to other sites. The browser reports
+    // that here, and the form then says it is a preview instead of reporting a failure.
+    var blocked = false;
+    document.addEventListener('securitypolicyviolation', function (event) {
+      if (HEADLY_SIGNUP.endpoint && event.blockedURI && HEADLY_SIGNUP.endpoint.indexOf(event.blockedURI) === 0) blocked = true;
+    });
+    input.addEventListener('input', function () {
+      if (!input.hasAttribute('aria-invalid')) return;
+      input.removeAttribute('aria-invalid');
+      say('');
+    });
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (button.disabled) return;
+      var email = input.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        input.setAttribute('aria-invalid', 'true');
+        say('Enter a valid email address.', true);
+        input.focus();
+        return;
+      }
+      input.value = email;
+      if (!HEADLY_SIGNUP.endpoint) { finish(email, 'Preview only. Sign-ups are not saved yet.'); return; }
+      button.disabled = true;
+      say('Sending…');
+      fetch(HEADLY_SIGNUP.endpoint, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) })
+        .then(function (response) {
+          if (!response.ok) throw new Error('Sign-up failed: ' + response.status);
+          say('');
+          finish(email, '');
+        })
+        .catch(function () {
+          // The browser's report of a blocked request can arrive a moment after the request fails.
+          setTimeout(function () {
+            if (blocked) {
+              say('');
+              finish(email, 'Preview only. Sign-ups are not sent from here.');
+              return;
+            }
+            button.disabled = false;
+            say('That did not go through. Please try again.', true);
+          }, 60);
+        });
+    });
+  })();
+</script>
+
+<script>
   // Scrolling. A screen is marked as seen the first time it comes into view (which starts its
   // counters or reviews), and the top bar follows the screen on show.
   (function () {
@@ -776,7 +996,7 @@
         else link.removeAttribute('aria-current');
       });
     }
-    // The last screen is the sign-in and the footer together: the sign-in leaves the footer its room.
+    // The last screen is the email sign-up and the footer together: the sign-up leaves the footer its room.
     var footer = document.querySelector('.footer');
     function fit() {
       document.documentElement.style.setProperty('--footer', footer.getBoundingClientRect().height + 'px');
