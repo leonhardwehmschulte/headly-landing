@@ -280,8 +280,9 @@
   .apple { display: inline-grid; place-items: center; width: 208px; min-height: 44px; margin-top: 24px; padding: 0; border: 0; border-radius: 7px; background: #fff; cursor: pointer; }
   .apple img { display: block; width: 100%; height: auto; }
 
-  /* 7. Email sign-up. It shares the last screen with the footer, whose height the script measures. */
-  #updates { min-height: calc(100vh - var(--footer, 190px)); min-height: calc(100dvh - var(--footer, 190px)); }
+  /* The last screen shares its height with the footer, which the script measures. */
+  #sign-in { min-height: calc(100vh - var(--footer, 190px)); min-height: calc(100dvh - var(--footer, 190px)); }
+  /* 2. Email sign-up. */
   /* The form and its confirmation sit in the same place, so nothing moves when one replaces the other. */
   .signup-slot { display: grid; width: min(100%, 420px); margin: 28px 0 0; }
   .signup-slot > * { grid-area: 1 / 1; min-width: 0; }
@@ -432,9 +433,40 @@
       <a class="quiet" href="#sign-in">Sign in</a>
     </div>
   </div>
-  <a class="cue" href="#how" aria-label="How it works">
+  <a class="cue" href="#updates" aria-label="Want to know more?">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
   </a>
+</section>
+
+<section class="panel" id="updates">
+  <div class="inner">
+    <svg class="mark" id="updates-mark" viewBox="0 0 120 120" role="button" tabindex="0" aria-pressed="false" aria-label="Headly. Move its eyes">
+      <defs>
+        <mask id="eyes-updates">
+          <rect width="120" height="120" fill="#fff"/>
+          <g class="eyes">
+            <rect x="60" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+            <rect x="84" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+          </g>
+        </mask>
+      </defs>
+      <circle cx="60" cy="60" r="58" mask="url(#eyes-updates)"/>
+    </svg>
+    <h2 class="title">Want to know more?</h2>
+    <p class="lead">Leave your email and we’ll send you more about Headly.</p>
+    <div class="signup-slot" id="signup-slot">
+      <form class="signup" id="signup" novalidate>
+        <input type="hidden" name="_subject" value="New Headly sign-up">
+        <div class="field">
+          <label class="sr-only" for="signup-email">Email address</label>
+          <input id="signup-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Email address" required aria-describedby="signup-note">
+          <button type="submit">Sign up</button>
+        </div>
+        <p class="signup-note" id="signup-note" role="status"></p>
+      </form>
+      <p class="signup-done" id="signup-done" role="status" tabindex="-1"></p>
+    </div>
+  </div>
 </section>
 
 <section class="panel" id="how">
@@ -559,36 +591,6 @@
   </div>
 </section>
 
-<section class="panel" id="updates">
-  <div class="inner">
-    <svg class="mark" id="updates-mark" viewBox="0 0 120 120" role="button" tabindex="0" aria-pressed="false" aria-label="Headly. Move its eyes">
-      <defs>
-        <mask id="eyes-updates">
-          <rect width="120" height="120" fill="#fff"/>
-          <g class="eyes">
-            <rect x="60" y="36" width="15" height="32" rx="7.5" fill="#000"/>
-            <rect x="84" y="36" width="15" height="32" rx="7.5" fill="#000"/>
-          </g>
-        </mask>
-      </defs>
-      <circle cx="60" cy="60" r="58" mask="url(#eyes-updates)"/>
-    </svg>
-    <h2 class="title">Want to know more?</h2>
-    <p class="lead">Leave your email and we’ll send you more about Headly.</p>
-    <div class="signup-slot" id="signup-slot">
-      <form class="signup" id="signup" novalidate>
-        <input type="hidden" name="_subject" value="New Headly sign-up">
-        <div class="field">
-          <label class="sr-only" for="signup-email">Email address</label>
-          <input id="signup-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Email address" required aria-describedby="signup-note">
-          <button type="submit">Sign up</button>
-        </div>
-        <p class="signup-note" id="signup-note" role="status"></p>
-      </form>
-      <p class="signup-done" id="signup-done" role="status" tabindex="-1"></p>
-    </div>
-  </div>
-</section>
 </main>
 
 <footer class="footer">
