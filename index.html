@@ -2,931 +2,1013 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Headly — Full landing page</title>
-<meta name="description" content="Headly finds the roles, drafts your answers and applies once you approve.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Headly — Your AI headhunter</title>
+<meta name="description" content="Headly is an AI headhunter. It searches for jobs around the clock and drafts your applications. You approve each one. Coming January 2027.">
+<meta name="theme-color" content="#0a0a0a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;700&display=swap" rel="stylesheet">
-<script>document.documentElement.className += ' js';</script>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<script>
+  document.documentElement.className += ' js';
+  // If the page script fails or never finishes, nothing stays hidden.
+  (function () {
+    function show() { if (!window.headlyReady) document.documentElement.classList.remove('js'); }
+    window.addEventListener('error', show);
+    setTimeout(show, 3000);
+  })();
+</script>
 <style>
-  /* Tokens from the Headly design system (DesignSystem/project/tokens.json). */
+  /* ------------------------------------------------------------------
+     Headly landing page draft: "Live console", refined.
+     One file. Sections, in order: top bar, hero (console), how it works,
+     try it (swipe demo), around the clock (one day on a 24-hour dial), why Headly, reviews, sign-up, footer.
+     Tokens follow DesignSystem/project/tokens.json (dark theme, black and white only).
+     ------------------------------------------------------------------ */
   :root {
-    --background: #0a0a0a;
+    --bg: #0a0a0a;
     --label: #ffffff;
     --muted: #b3b3b3;
+    --quiet: rgba(235, 235, 245, .6);
+    --faint: rgba(235, 235, 245, .34);
     --surface: #1c1c1e;
-    --separator: rgba(255, 255, 255, .14);
-    --font-brand: "Instrument Sans", system-ui, sans-serif;
-    --font-system: -apple-system, "SF Pro Text", system-ui, sans-serif;
+    --hair: rgba(255, 255, 255, .12);
+    --hair-strong: rgba(255, 255, 255, .22);
+    --glass: rgba(255, 255, 255, .045);
+    --glass-2: rgba(255, 255, 255, .07);
+    --font-brand: "Instrument Sans", system-ui, -apple-system, sans-serif;
+    --font-system: -apple-system, "SF Pro Text", system-ui, "Helvetica Neue", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --ease: cubic-bezier(.2, .7, .2, 1);
+    --pad: clamp(20px, 4vw, 40px);
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
-  /* The page scrolls one screen at a time on large screens, and freely on small ones. */
-  html { background: var(--background); scroll-snap-type: y mandatory; scroll-behavior: smooth; }
-  @media (max-width: 900px), (max-height: 700px) { html { scroll-snap-type: y proximity; } }
+  html { background: var(--bg); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
-    background: var(--background);
+    background: var(--bg);
     color: var(--label);
     font-family: var(--font-system);
-    text-align: center;
+    font-size: 17px;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
   }
-  a { color: inherit; }
-  .panel {
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; }
+  h1, h2, h3, p, ol, ul, dl, dd, figure, blockquote { margin: 0; padding: 0; }
+  ol, ul { list-style: none; }
+  ::selection { background: #fff; color: #000; }
+  :focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 6px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 var(--pad); }
+  .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+
+  /* The mark. Built by script (see "The living mark") so the eyes can move. */
+  .mark { display: inline-block; width: 1em; height: 1em; flex: none; line-height: 0; }
+  .mark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+  /* Shared type */
+  .eyebrow { display: inline-flex; align-items: center; gap: 12px; font-family: var(--font-mono); font-size: 12px; line-height: 16px; color: var(--quiet); }
+  .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--hair-strong); }
+  .h2 { margin-top: 18px; font-family: var(--font-brand); font-weight: 600; font-size: clamp(34px, 4.8vw, 62px); line-height: 1.02; letter-spacing: -.035em; text-wrap: balance; }
+  .lead { margin-top: 20px; max-width: 520px; font-size: clamp(17px, 1.35vw, 19px); line-height: 1.5; color: var(--muted); text-wrap: pretty; }
+  section { position: relative; padding: clamp(88px, 13vh, 168px) 0; }
+
+  /* Glass surface used by the console, tiles and cards */
+  .glass {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-    min-height: 100dvh;
-    padding: 84px 24px 56px;
-    scroll-snap-align: start;
+    background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.028));
+    border: 1px solid var(--hair);
+    border-radius: 28px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 40px 120px -20px rgba(0,0,0,.9), 0 2px 10px rgba(0,0,0,.4);
+    -webkit-backdrop-filter: blur(26px);
+    backdrop-filter: blur(26px);
   }
-  .inner { display: flex; flex-direction: column; align-items: center; width: 100%; }
-  /* Each screen rises in the first time it scrolls into view. */
-  .js .inner { transition: opacity .6s ease-out, transform .6s cubic-bezier(.2, .7, .3, 1); }
-  .js .panel:not(.seen) .inner { opacity: 0; transform: translateY(16px); }
 
-  /* The mark. Its eyes are cut out by a mask so they can move. */
-  .eyes { transition: transform .3s cubic-bezier(.3, 1.4, .5, 1); }
-  .glance-left .eyes, .look-left .eyes { transform: translateX(-39px); }
-  .mark { display: block; width: 56px; height: 56px; fill: currentColor; cursor: pointer; border-radius: 50%; -webkit-tap-highlight-color: transparent; }
-  .mark:focus-visible { outline: 2px solid var(--label); outline-offset: 4px; }
-  .lockup {
-    display: flex;
-    align-items: center;
-    gap: .2em;
-    margin: 0;
-    font-family: var(--font-brand);
-    font-weight: 700;
-    letter-spacing: -.045em;
-    line-height: 1;
-    text-decoration: none;
-  }
-  .lockup svg { width: .914em; height: .914em; flex: none; fill: currentColor; }
-  .lockup span { padding-bottom: .13em; }
-  a.lockup { border-radius: 8px; }
-  a.lockup:focus-visible, .apple:focus-visible { outline: 2px solid var(--label); outline-offset: 5px; }
+  /* Things that rise into place the first time they are seen */
+  .js [data-reveal] { opacity: 0; transform: translateY(26px); transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: calc(var(--d, 0) * 90ms); }
+  .js [data-reveal].in { opacity: 1; transform: none; }
+  /* The first screen does not wait for the script: the same rise, run by the stylesheet alone. */
+  .js .hero [data-reveal] { opacity: 1; transform: none; transition: none; animation: first-rise .9s var(--ease) backwards; animation-delay: calc(var(--d, 0) * 90ms); }
+  @keyframes first-rise { from { opacity: 0; transform: translateY(26px); } }
 
-  /* Top bar: the brand appears once the first screen is left behind. */
+  /* ---------------- Top bar ---------------- */
   .bar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 3;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 56px;
-    padding: 0 max(16px, 2.2vw);
-    background: rgba(10, 10, 10, .72);
-    -webkit-backdrop-filter: saturate(1.6) blur(16px);
-    backdrop-filter: saturate(1.6) blur(16px);
+    position: fixed; z-index: 50; top: 0; left: 0; right: 0;
+    height: 64px;
+    display: flex; align-items: center;
+    transition: background .3s ease-out, border-color .3s ease-out;
+    border-bottom: 1px solid transparent;
   }
-  .bar .lockup { margin-right: auto; font-size: 22px; transition: opacity .25s ease-out, visibility 0s; }
-  body[data-at="home"] .bar .lockup { visibility: hidden; opacity: 0; transition: opacity .25s ease-out, visibility 0s .25s; }
-  .bar nav { display: flex; gap: 4px; }
-  .bar nav a {
-    padding: 8px 12px;
-    border-radius: 9999px;
-    font-size: 15px;
-    line-height: 20px;
-    font-weight: 500;
-    color: var(--muted);
-    text-decoration: none;
-    transition: color .2s ease-out;
+  .bar.solid { background: rgba(10,10,10,.72); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border-bottom-color: var(--hair); }
+  .bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .lockup { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-brand); font-weight: 700; font-size: 22px; letter-spacing: -.03em; line-height: 1; }
+  .lockup .mark { font-size: 26px; }
+  .bar nav { display: flex; gap: 30px; font-size: 14px; color: var(--muted); }
+  .bar nav a { padding: 10px 0; transition: color .2s ease-out; }
+  .bar nav a:hover, .bar nav a[aria-current] { color: #fff; }
+  .pill {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 38px; padding: 0 18px; border-radius: 999px;
+    background: #fff; color: #000; font-size: 14px; font-weight: 600; white-space: nowrap;
+    border: 0; cursor: pointer; transition: transform .2s var(--ease), opacity .2s ease-out;
   }
-  .bar nav a:hover, .bar nav a[aria-current="true"] { color: var(--label); }
-  .bar-signin {
-    display: inline-flex;
-    align-items: center;
-    min-height: 36px;
-    margin-left: 6px;
-    padding: 0 16px;
-    border-radius: 9999px;
-    background: var(--surface);
-    font-size: 15px;
-    line-height: 20px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: opacity .2s ease-out;
-  }
-  .bar-signin:hover { opacity: .82; }
-  .bar a:focus-visible, .footer a:focus-visible, .cue:focus-visible { outline: 2px solid var(--label); outline-offset: 2px; }
-  @media (max-width: 560px) { .bar nav { display: none; } }
+  .pill:hover { opacity: .86; }
+  .pill:active { transform: scale(.97); }
+  .pill.ghost { background: rgba(255,255,255,.08); color: #fff; box-shadow: inset 0 0 0 1px var(--hair); }
+  .pill.ghost:hover { opacity: 1; background: rgba(255,255,255,.14); }
+  .progress { position: absolute; left: 0; bottom: -1px; height: 1px; width: 100%; background: #fff; transform-origin: 0 50%; transform: scaleX(0); opacity: .7; }
+  @media (max-width: 760px) { .bar nav { display: none; } }
 
-  /* Shared type. */
-  .title {
-    margin: 0;
-    font-family: var(--font-brand);
-    font-size: clamp(28px, 5.4vw, 48px);
-    font-weight: 700;
-    letter-spacing: -.035em;
-    line-height: 1.05;
+  /* ---------------- Hero ---------------- */
+  .hero { min-height: 100vh; min-height: 100svh; padding: 104px 0 72px; display: flex; align-items: center; overflow: hidden; }
+  #dial { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  @media (min-width: 1021px) { #dial { -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.25) 22%, #000 56%); mask-image: linear-gradient(90deg, rgba(0,0,0,.25) 22%, #000 56%); } }
+  .hero::after { /* soft floor so the next section starts in the dark */
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 180px; pointer-events: none;
+    background: linear-gradient(180deg, rgba(10,10,10,0), var(--bg));
   }
-  .mark + .title { margin-top: 20px; }
-  .lead { margin: 14px 0 0; max-width: 30em; font-size: 17px; line-height: 22px; color: var(--muted); text-wrap: balance; }
+  .hero .wrap { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .chip-line { display: inline-flex; align-items: center; gap: 10px; height: 32px; padding: 0 14px 0 10px; border-radius: 999px; background: var(--glass-2); box-shadow: inset 0 0 0 1px var(--hair); font-size: 13px; color: var(--muted); }
+  .chip-line i { position: relative; width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.6); }
+  .chip-line i::after { content: ""; position: absolute; left: 6.5px; top: 2px; width: 1px; height: 5px; background: #fff; transform-origin: 50% 100%; animation: turn 6s linear infinite; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  h1 { margin-top: 24px; font-family: var(--font-brand); font-weight: 600; font-size: clamp(40px, 4.9vw, 74px); line-height: 1; letter-spacing: -.045em; text-wrap: balance; }
+  h1 em { font-style: normal; color: rgba(255,255,255,.44); }
+  h1 br { display: none; }
+  @media (min-width: 1021px) { h1 br { display: inline; } }
+  .hero .lead { max-width: 480px; margin-top: 24px; }
 
-  /* 1. Landing page. */
-  #home .lockup { font-size: clamp(64px, 15vw, 140px); }
-  .slogan {
-    margin: .5em 0 0;
-    font-family: var(--font-brand);
-    font-size: clamp(20px, 3.8vw, 36px);
-    font-weight: 500;
-    letter-spacing: -.01em;
-    line-height: 1.15;
-    color: var(--muted);
-  }
-  .pitch { margin: 28px 0 0; max-width: 30em; font-size: 17px; line-height: 22px; color: var(--muted); text-wrap: balance; }
-  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 36px; }
-  .cta, .quiet {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 140px;
-    min-height: 48px;
-    padding: 0 28px;
-    border-radius: 9999px;
-    font-size: 15px;
-    line-height: 20px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: opacity .2s ease-out;
-  }
-  .cta { background: var(--label); color: var(--background); }
-  .quiet { background: var(--surface); color: var(--label); }
-  .cta:hover, .quiet:hover { opacity: .82; }
-  .cta:focus-visible, .quiet:focus-visible { outline: 2px solid var(--label); outline-offset: 3px; }
-  .cue {
-    position: absolute;
-    left: 50%;
-    bottom: 18px;
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    margin-left: -22px;
-    border-radius: 50%;
-    color: var(--muted);
-    transition: color .2s ease-out;
-  }
-  .cue:hover { color: var(--label); }
-  .cue svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-  /* 2. How it works: three steps, in words only. */
-  .steps {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: 48px;
-    width: min(100%, 1040px);
-    margin: clamp(40px, 9dvh, 88px) 0 0;
-    padding: 0;
-    list-style: none;
-  }
-  .steps > li { display: flex; flex-direction: column; align-items: center; min-width: 0; }
-  .step-n {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    box-shadow: inset 0 0 0 1px var(--separator);
-    font-size: 15px;
-    line-height: 1;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    color: var(--muted);
-  }
-  .steps h3 {
-    margin: 20px 0 0;
-    font-family: var(--font-brand);
-    font-size: clamp(22px, 2.5vw, 30px);
-    font-weight: 700;
-    letter-spacing: -.025em;
-    line-height: 1.15;
-  }
-  .steps p { margin: 10px 0 0; max-width: 22ch; font-size: 17px; line-height: 22px; color: var(--muted); text-wrap: balance; }
-  /* The steps come in one after the other. */
-  .js .steps > li { transition: opacity .6s ease-out, transform .6s cubic-bezier(.2, .7, .3, 1); transition-delay: calc(var(--i) * .14s + .1s); }
-  .js .panel:not(.seen) .steps > li { opacity: 0; transform: translateY(14px); }
-  @media (max-width: 900px) {
-    .steps { grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
-  }
-
-  /* 3. Headly in numbers. */
-  .figures {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    width: min(100%, 1040px);
-    margin: clamp(36px, 8dvh, 72px) 0 0;
-  }
-  .figures > div { display: flex; flex-direction: column-reverse; gap: 8px; min-width: 0; padding: 4px 16px; }
-  .figures > div + div { border-left: 1px solid var(--separator); }
-  .figures dt { font-size: 15px; line-height: 20px; color: var(--muted); }
-  .figures dd {
-    margin: 0;
-    font-size: clamp(34px, 5.6vw, 68px);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -.03em;
-    line-height: 1;
-  }
-  @media (max-width: 720px) {
-    .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 36px; }
-    .figures > div:nth-child(odd) { border-left: 0; }
-  }
-
-  /* 4. Around the clock. */
-  .dial { width: min(72vw, 48dvh, 400px); margin: clamp(24px, 5dvh, 44px) 0 0; }
-  .dial svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .ring-line { fill: none; stroke: var(--separator); stroke-width: 1.5; }
-  .tick { stroke: var(--muted); stroke-width: 2; stroke-linecap: round; opacity: .55; }
-  .tick.quarter { stroke: var(--label); opacity: 1; }
-  .time { fill: var(--label); font-size: 32px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
-  .status { fill: var(--muted); font-size: 11px; }
-  .head { fill: var(--label); }
-  .halo { fill: var(--background); }
-  .city { margin: 18px 0 0; font-size: 17px; line-height: 22px; font-weight: 600; }
-  .offset { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  /* The time, city and offset fade out and back in when the time zone changes. */
-  .time, .city, .offset { transition: opacity .45s ease-in-out; }
-  .changing .time, .changing .city, .changing .offset { opacity: 0; }
-
-  /* 5. Reviews: one at a time. It rises in, holds, and fades before the next. */
-  .stage { display: grid; align-items: center; width: min(100%, 760px); min-height: 15em; margin: clamp(28px, 6dvh, 56px) 0 0; }
-  figure { margin: 0; transition: opacity .5s ease-out, transform .5s cubic-bezier(.2, .7, .3, 1); }
-  figure.away { opacity: 0; transform: translateY(14px); }
-  blockquote {
-    margin: 0;
-    font-family: var(--font-brand);
-    font-size: clamp(22px, 3.6vw, 34px);
-    font-weight: 500;
-    letter-spacing: -.02em;
-    line-height: 1.25;
-    text-wrap: balance;
-  }
-  figcaption { margin: 22px 0 0; font-size: 15px; line-height: 20px; color: var(--muted); }
-  figcaption b { color: var(--label); font-weight: 600; }
-
-  /* 6. Sign in. */
-  #sign-in .lockup { font-size: 28px; }
-  .signin-title { margin: 24px 0 0; font-size: clamp(28px, 6vw, 34px); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; text-wrap: balance; }
-  .signin-text { margin: 12px 0 0; max-width: 33ch; font-size: 17px; line-height: 22px; color: var(--muted); text-wrap: pretty; }
-  .apple { display: inline-grid; place-items: center; width: 208px; min-height: 44px; margin-top: 24px; padding: 0; border: 0; border-radius: 7px; background: #fff; cursor: pointer; }
-  .apple img { display: block; width: 100%; height: auto; }
-
-  /* The last screen shares its height with the footer, which the script measures. */
-  #sign-in { min-height: calc(100vh - var(--footer, 190px)); min-height: calc(100dvh - var(--footer, 190px)); }
-  /* 1. Email sign-up, the first screen. The launch date sits in small print under the form. */
-  .coming { margin: 0; font-size: 13px; line-height: 18px; color: var(--muted); text-align: center; }
-  /* The form and its confirmation sit in the same place, so nothing moves when one replaces the other. */
-  .signup-slot { display: grid; width: min(100%, 420px); margin: 28px 0 0; }
+  /* Sign-up form (used in the hero and again at the end) */
+  .signup-slot { display: grid; width: min(100%, 440px); margin-top: 32px; }
   .signup-slot > * { grid-area: 1 / 1; min-width: 0; }
   .signup { margin: 0; transition: opacity .25s ease-out, visibility 0s .25s; }
-  .field {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 56px;
-    padding: 0 6px 0 22px;
-    border-radius: 9999px;
-    background: var(--surface);
-  }
-  .field:has(input:focus-visible) { outline: 2px solid var(--label); outline-offset: 2px; }
-  .field input {
-    flex: 1;
-    min-width: 0;
-    height: 100%;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    outline: 0;
-    background: none;
-    color: var(--label);
-    font: inherit;
-    font-size: 17px;
-    line-height: 22px;
-    -webkit-appearance: none;
-    appearance: none;
-  }
-  .field input::placeholder { color: var(--muted); opacity: 1; }
-  .field input:-webkit-autofill { -webkit-text-fill-color: var(--label); box-shadow: 0 0 0 100px var(--surface) inset; caret-color: var(--label); }
-  .field button {
-    flex: none;
-    min-height: 44px;
-    padding: 0 20px;
-    border: 0;
-    border-radius: 9999px;
-    background: var(--label);
-    color: var(--background);
-    font: inherit;
-    font-size: 15px;
-    line-height: 20px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: opacity .2s ease-out;
-  }
-  .field button:hover { opacity: .82; }
-  .field button:focus-visible { outline: 2px solid var(--label); outline-offset: 3px; }
+  .field { display: flex; align-items: center; height: 56px; padding: 5px; border-radius: 999px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px var(--hair-strong), 0 20px 60px -20px rgba(0,0,0,.8); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); transition: box-shadow .2s ease-out, background .2s ease-out; }
+  .field:has(input:focus-visible) { box-shadow: inset 0 0 0 1px #fff, 0 0 0 4px rgba(255,255,255,.14); background: rgba(255,255,255,.1); }
+  .field:has(input[aria-invalid]) { box-shadow: inset 0 0 0 1.5px #fff; }
+  @supports not selector(:has(a)) { .field:focus-within { box-shadow: inset 0 0 0 1px #fff, 0 0 0 4px rgba(255,255,255,.14); background: rgba(255,255,255,.1); } }
+  .field input { flex: 1; min-width: 0; height: 100%; padding: 0 8px 0 20px; border: 0; outline: 0; background: transparent; color: #fff; font: inherit; font-size: 17px; }
+  .field input::placeholder { color: var(--quiet); opacity: 1; }
+  .field input:-webkit-autofill { -webkit-text-fill-color: #fff; box-shadow: 0 0 0 100px #1c1c1e inset; caret-color: #fff; border-radius: 999px; }
+  .field button { flex: none; height: 46px; padding: 0 22px; border: 0; border-radius: 999px; background: #fff; color: #000; font-weight: 600; font-size: 16px; cursor: pointer; transition: opacity .2s ease-out, transform .2s var(--ease); }
+  .field button:hover { opacity: .86; }
+  .field button:active { transform: scale(.97); }
   .field button:disabled { opacity: .5; cursor: default; }
-  .signup-note { min-height: 18px; margin: 10px 0 0; font-size: 13px; line-height: 18px; color: var(--muted); }
-  .signup-note.problem { color: #ff453a; }
-  .signup-done {
-    align-self: start;
-    margin: 0;
-    padding-top: 4px;
-    font-size: 17px;
-    line-height: 22px;
-    text-wrap: balance;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(8px);
-  }
+  .signup-note { min-height: 20px; margin-top: 12px; padding-left: 20px; font-size: 14px; line-height: 20px; color: var(--quiet); }
+  .signup-note.problem { color: #fff; font-weight: 600; }
+  .signup-done { align-self: start; padding: 16px 20px; border-radius: 22px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px var(--hair-strong); font-size: 17px; line-height: 24px; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .3s ease-out, transform .3s ease-out; }
   .signup-done:focus { outline: 0; }
   .signup-done b { font-weight: 600; overflow-wrap: anywhere; }
   .signup-done small { display: block; margin-top: 6px; font-size: 13px; line-height: 18px; color: var(--muted); }
   .signup-slot.done .signup { opacity: 0; visibility: hidden; }
-  .signup-slot.done .signup-done {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-    transition: opacity .4s ease-out .2s, transform .4s cubic-bezier(.2, .7, .3, 1) .2s;
-  }
-  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .signup-slot.done .signup-done { opacity: 1; visibility: visible; transform: none; }
+  .hero-more { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 8px 0 8px 20px; font-size: 15px; color: var(--muted); transition: color .2s ease-out; }
+  .hero-more:hover { color: #fff; }
+  .hero-more svg { width: 14px; height: 14px; transition: transform .25s var(--ease); }
+  .hero-more:hover svg { transform: translateX(4px); }
 
-  /* Footer. */
-  .footer { padding: 44px 24px 36px; border-top: 1px solid var(--separator); text-align: left; scroll-snap-align: end; }
-  .footer-inner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 28px 48px;
-    width: min(100%, 1120px);
-    margin: 0 auto;
+  /* The console: a pane of glass you look through to watch Headly work */
+  .stage3d { perspective: 1600px; perspective-origin: 50% 40%; }
+  .console { --rx: 4deg; --ry: -9deg; --gx: 30%; --gy: 0%; transform: rotateX(var(--rx)) rotateY(var(--ry)); transform-style: preserve-3d; will-change: transform; border-radius: 30px; }
+  .console::before { /* light that follows the pointer across the glass */
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
+    background: radial-gradient(520px circle at var(--gx) var(--gy), rgba(255,255,255,.10), rgba(255,255,255,0) 60%);
   }
-  .footer .lockup { font-size: 24px; }
-  .footer-slogan { margin: 10px 0 0; font-family: var(--font-brand); font-size: 15px; line-height: 20px; font-weight: 500; color: var(--muted); }
-  .footer nav { display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: 15px; line-height: 20px; }
-  .footer nav a { color: var(--muted); text-decoration: none; transition: color .2s ease-out; }
-  .footer nav a:hover { color: var(--label); }
-  .fine { width: min(100%, 1120px); margin: 32px auto 0; font-size: 13px; line-height: 18px; color: var(--muted); }
+  .console-head { display: flex; align-items: center; gap: 12px; height: 60px; padding: 0 22px; border-bottom: 1px solid var(--hair); }
+  .console-head .mark { font-size: 22px; }
+  .console-head b { font-family: var(--font-brand); font-weight: 700; font-size: 17px; letter-spacing: -.02em; }
+  .live { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; color: var(--quiet); }
+  .live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .25; transform: scale(.7); } }
+  .console-head .today { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--quiet); }
+  .live, .console-head .today { white-space: nowrap; }
+  @media (min-width: 1021px) and (max-width: 1099px) { .live { display: none; } }   /* the header has no room for the clock here; it wrapped */
+  .today svg { width: 26px; height: 26px; transform: rotate(-90deg); }
+  .today circle { fill: none; stroke-width: 2.5; }
+  .today .t-track { stroke: rgba(255,255,255,.14); }
+  .today .t-fill { stroke: #fff; stroke-linecap: round; transition: stroke-dashoffset .6s var(--ease); }
+  .today strong { font-family: var(--font-mono); font-weight: 500; font-size: 13px; color: #fff; }
+  .console-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .pane { padding: 18px 22px 20px; min-width: 0; }
+  .pane + .pane { border-left: 1px solid var(--hair); }
+  .pane-title { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; line-height: 16px; color: var(--quiet); }
+  
+  /* Stream of roles: five slots, rows slide down as new ones arrive */
+  .stream { position: relative; height: 290px; margin-top: 12px; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent); mask-image: linear-gradient(180deg, #000 78%, transparent); }
+  .row { position: absolute; left: 0; right: 0; top: 0; height: 58px; display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: 12px; border-bottom: 1px solid rgba(255,255,255,.07); transition: transform .6s var(--ease), opacity .6s var(--ease); will-change: transform; }
+  .row .dot { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); transition: background .3s, box-shadow .3s; }
+  .row.match .dot { background: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.12); }
+  .row b { display: block; font-size: 14px; line-height: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row small { display: block; font-size: 12px; line-height: 16px; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .score { text-align: right; font-family: var(--font-mono); font-size: 13px; line-height: 16px; }
+  .row .score span { color: var(--faint); }
+  .row .score i { display: block; width: 64px; height: 2px; margin: 7px 0 0 auto; border-radius: 2px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .row .score i u { display: block; height: 100%; background: #fff; transform-origin: 0 50%; transform: scaleX(0); transition: transform .7s var(--ease); }
+  .row.pass { color: rgba(255,255,255,.42); }
+  .row.pass small, .row.pass .score span { color: rgba(255,255,255,.26); }
+  .row.pass .score i u { background: rgba(255,255,255,.4); }
+  .row.scan .score { color: var(--quiet); }
+  /* Draft being written */
+  .draft-role { margin-top: 12px; font-size: 15px; line-height: 20px; font-weight: 600; }
+  .draft-place { font-size: 12px; line-height: 16px; color: var(--quiet); }
+  .draft-q { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.07); font-size: 12px; line-height: 16px; color: var(--quiet); }
+  .draft-a { height: 132px; margin-top: 6px; font-size: 14px; line-height: 22px; color: #fff; overflow: hidden; }
+  .caret { display: inline-block; width: 1.5px; height: 16px; margin-left: 2px; vertical-align: -3px; background: #fff; animation: caret 1s steps(1) infinite; }
+  @keyframes caret { 50% { opacity: 0; } }
+  .draft-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .tag { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 11px; border-radius: 999px; font-size: 12px; color: var(--muted); box-shadow: inset 0 0 0 1px var(--hair); white-space: nowrap; }
+  .tag.on { background: #fff; color: #000; box-shadow: none; font-weight: 600; }
+  .tag svg { width: 11px; height: 11px; }
+  /* Pipeline along the bottom of the console */
+  .pipe { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--hair); }
+  .pipe li { position: relative; padding: 14px 0 16px 22px; font-size: 12px; line-height: 16px; color: var(--faint); transition: color .35s ease-out; }
+  .pipe li::before { content: ""; position: absolute; left: 22px; right: 0; top: -1px; height: 1px; background: #fff; transform: scaleX(0); transform-origin: 0 50%; transition: transform .5s var(--ease); }
+  .pipe li.on { color: #fff; }
+  .pipe li.on::before { transform: scaleX(1); }
+  .pipe li span { display: block; font-family: var(--font-mono); font-size: 10px; color: var(--faint); }
+  /* Small plates that float in front of and behind the glass */
+  .plate { position: absolute; z-index: 4; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 16px; font-size: 13px; line-height: 16px; white-space: nowrap; background: rgba(28,28,30,.72); box-shadow: inset 0 0 0 1px var(--hair-strong), 0 24px 60px -10px rgba(0,0,0,.9); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  .plate small { display: block; font-size: 11px; color: var(--quiet); }
+  .plate-a { right: -34px; top: -40px; transform: translateZ(70px); }
+  .plate-b { left: -40px; bottom: -44px; transform: translateZ(90px); }
+  .plate .ring { width: 28px; height: 28px; flex: none; }
+  .plate .ring circle { fill: none; stroke: #fff; stroke-width: 2; }
+  .plate .ring path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
+  @media (max-width: 1020px) {
+    .hero { padding-top: 96px; align-items: flex-start; }
+    .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 56px; }
+    .console { --rx: 0deg; --ry: 0deg; }
+    .plate-a { right: -8px; top: -40px; }
+    .plate-b { left: -8px; bottom: -40px; }
+  }
+  @media (max-width: 620px) {
+    .console-body { grid-template-columns: minmax(0, 1fr); }
+    .pane + .pane { border-left: 0; border-top: 1px solid var(--hair); }
+    .stream { height: 174px; }
+    .draft-a { height: 110px; }
+    .pipe li { padding-left: 14px; font-size: 11px; }
+    .pipe li::before { left: 14px; }
+    .pane, .console-head { padding-left: 16px; padding-right: 16px; }
+    .plate-b { display: none; }
+    .live { display: none; }
+  }
+
+  /* ---------------- How it works ---------------- */
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: clamp(40px, 6vw, 72px); }
+  .step { padding: 22px; border-radius: 28px; overflow: hidden; }
+  .step .viz { position: relative; height: 220px; border-radius: 18px; background: rgba(0,0,0,.35); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); overflow: hidden; display: grid; place-items: center; }
+  .step .n { display: block; margin-top: 24px; font-family: var(--font-mono); font-size: 12px; color: var(--quiet); }
+  .step h3 { margin-top: 8px; font-family: var(--font-brand); font-weight: 600; font-size: 26px; line-height: 1.1; letter-spacing: -.03em; }
+  .step p { margin-top: 10px; color: var(--muted); font-size: 16px; line-height: 1.5; }
+  section:not(.live-now) .viz *, section:not(.live-now) .viz *::before, section:not(.live-now) .viz *::after { animation-play-state: paused !important; }
+  /* 1: the search dial */
+  .radar { width: 168px; height: 168px; }
+  .radar .ticks { fill: none; stroke: rgba(255,255,255,.5); stroke-width: 7; stroke-dasharray: 1 6.33; }
+  .radar .ticks.long { stroke: #fff; stroke-width: 12; stroke-dasharray: 1.4 35.25; }
+  .radar .orbit { fill: none; stroke: rgba(255,255,255,.1); }
+  .radar .sweep { transform-origin: 84px 84px; animation: turn 5s linear infinite; }
+  .radar .blip { fill: #fff; opacity: .12; animation: blip 5s linear infinite; }
+  @keyframes blip { 0% { opacity: 1; r: 4.5; } 14% { opacity: .9; r: 3; } 60%, 100% { opacity: .12; r: 2.5; } }
+  /* 2: the draft */
+  .sheet { width: min(78%, 250px); }
+  .sheet .q { font-size: 12px; color: var(--quiet); }
+  .sheet i { display: block; height: 8px; margin-top: 12px; border-radius: 8px; background: rgba(255,255,255,.85); transform-origin: 0 50%; transform: scaleX(0); animation: 7s linear infinite; }
+  .sheet i:nth-of-type(1) { animation-name: w1; } .sheet i:nth-of-type(2) { width: 92%; animation-name: w2; }
+  .sheet i:nth-of-type(3) { width: 97%; animation-name: w3; } .sheet i:nth-of-type(4) { width: 58%; animation-name: w4; }
+  @keyframes w1 { 0% { transform: scaleX(0); opacity: 1; } 14%, 90% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+  @keyframes w2 { 0%, 14% { transform: scaleX(0); opacity: 1; } 28%, 90% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+  @keyframes w3 { 0%, 28% { transform: scaleX(0); opacity: 1; } 42%, 90% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+  @keyframes w4 { 0%, 42% { transform: scaleX(0); opacity: 1; } 52%, 90% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+  .sheet .done { display: inline-flex; margin-top: 18px; animation: appear 7s linear infinite; }
+  @keyframes appear { 0%, 54% { opacity: 0; transform: translateY(4px); } 60%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  /* 3: the approval */
+  .mini { position: relative; width: 150px; height: 150px; }
+  .mini .c { position: absolute; inset: 14px 22px; border-radius: 16px; background: #1f1f21; box-shadow: inset 0 0 0 1px var(--hair-strong), 0 16px 30px rgba(0,0,0,.6); padding: 14px; }
+  .mini .c::before, .mini .c::after { content: ""; display: block; height: 7px; border-radius: 7px; background: rgba(255,255,255,.8); width: 70%; }
+  .mini .c::after { margin-top: 9px; width: 45%; background: rgba(255,255,255,.3); }
+  .mini .c.back { transform: translateY(10px) scale(.92); opacity: .5; animation: rise 6s var(--ease) infinite; }
+  .mini .c.front { animation: swipe 6s var(--ease) infinite; }
+  @keyframes swipe { 0%, 18% { transform: none; opacity: 1; } 40%, 92% { transform: translateX(120px) rotate(16deg); opacity: 0; } 93% { transform: translateY(10px) scale(.92); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  @keyframes rise { 0%, 22% { transform: translateY(10px) scale(.92); opacity: .5; } 44%, 92% { transform: none; opacity: 1; } 100% { transform: translateY(10px) scale(.92); opacity: .5; } }
+  .mini svg { position: absolute; right: -34px; top: 50%; width: 44px; height: 44px; margin-top: -22px; }
+  .mini svg circle { fill: none; stroke: #fff; stroke-width: 2; stroke-dasharray: 120; stroke-dashoffset: 120; transform: rotate(-90deg); transform-origin: 50% 50%; animation: ring 6s var(--ease) infinite; }
+  .mini svg path { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; stroke-dashoffset: 30; animation: tick 6s var(--ease) infinite; }
+  @keyframes ring { 0%, 34% { stroke-dashoffset: 120; opacity: 1; } 52%, 84% { stroke-dashoffset: 0; opacity: 1; } 92%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+  @keyframes tick { 0%, 48% { stroke-dashoffset: 30; opacity: 1; } 60%, 84% { stroke-dashoffset: 0; opacity: 1; } 92%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+  @media (max-width: 900px) { .steps { grid-template-columns: minmax(0, 1fr); } .step .viz { height: 200px; } }
+  /* Light that follows the pointer across a tile (steps and reasons) */
+  .step::after, .why::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s ease-out;
+    background: radial-gradient(440px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.09), rgba(255,255,255,0) 62%); }
+  .step:hover::after, .why:hover::after { opacity: 1; }
+
+  /* ---------------- Try it: the swipe demo ---------------- */
+  .try { overflow: hidden; }
+  .try::before { /* a quiet pool of light behind the stack */
+    content: ""; position: absolute; right: -10%; top: 10%; width: 70%; height: 80%; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255,255,255,.07), rgba(255,255,255,0));
+  }
+  .try .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); grid-template-areas: "copy stage" "after stage"; grid-template-rows: auto 1fr; column-gap: clamp(40px, 8vw, 120px); align-items: start; }
+  .try-copy { grid-area: copy; padding-top: 110px; }
+  .try-after { grid-area: after; margin-top: 36px; }
+  .try-stage { grid-area: stage; display: flex; flex-direction: column; align-items: center; }
+  .keys { display: flex; align-items: center; gap: 8px; margin-top: 26px; font-size: 14px; color: var(--quiet); }
+  kbd { display: inline-grid; place-items: center; min-width: 30px; height: 28px; padding: 0 8px; border-radius: 8px; font-family: var(--font-mono); font-size: 13px; color: #fff; background: var(--glass-2); box-shadow: inset 0 0 0 1px var(--hair-strong), inset 0 -2px 0 rgba(255,255,255,.08); }
+  .tally { display: flex; gap: 40px; }
+  .tally div { min-width: 96px; padding-top: 14px; border-top: 1px solid var(--hair-strong); }
+  .tally dt { font-size: 13px; color: var(--quiet); }
+  .tally dd { font-family: var(--font-brand); font-weight: 600; font-size: 44px; line-height: 1.1; letter-spacing: -.03em; }
+  .invite { margin-top: 28px; padding: 24px; border-radius: 24px; max-width: 460px; opacity: 0; transform: translateY(14px); visibility: hidden; transition: opacity .6s var(--ease), transform .6s var(--ease), visibility 0s .6s; }
+  .invite.show { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+  .invite h3 { font-family: var(--font-brand); font-weight: 600; font-size: 24px; line-height: 1.15; letter-spacing: -.03em; }
+  .invite p { margin-top: 8px; font-size: 16px; color: var(--muted); }
+  .invite .pill { margin-top: 18px; height: 44px; padding: 0 22px; font-size: 15px; }
+  /* The watching mark and its receipt ring */
+  .watcher { position: relative; width: 84px; height: 84px; display: grid; place-items: center; margin-bottom: 26px; }
+  .watcher .mark { font-size: 56px; }
+  .watcher svg.receipt { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .watcher svg.receipt circle { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 252; stroke-dashoffset: 252; opacity: 0; }
+  .watcher.yes svg.receipt circle { animation: receipt 1.9s var(--ease) both; }
+  @keyframes receipt { 0% { stroke-dashoffset: 252; opacity: 1; } 26%, 82% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+  /* The stack */
+  .stack { --drag: 0; position: relative; width: min(100%, 380px); height: 470px; perspective: 1400px; border-radius: 30px; touch-action: pan-y; }
+  .stack:focus-visible { outline: 0; }
+  .stack:focus-visible .card[data-pos="0"], .stack.spent:focus-visible .empty { outline: 2px solid #fff; outline-offset: 4px; }
+  .card {
+    position: absolute; inset: 0 0 44px 0; padding: 22px; border-radius: 28px;
+    background: linear-gradient(180deg, #232325, #161617);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), inset 0 1px 0 rgba(255,255,255,.16), 0 30px 70px -18px rgba(0,0,0,.95);
+    transition: transform .5s var(--ease), opacity .5s var(--ease);
+    transform-origin: 50% 100%; will-change: transform; user-select: none; -webkit-user-select: none; touch-action: pan-y;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .stack.dragging .card { transition: none; }
+  .card[data-pos="0"] { z-index: 4; cursor: grab; transform: rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)); }
+  .stack.dragging .card[data-pos="0"] { cursor: grabbing; }
+  .card[data-pos="1"] { z-index: 3; transform: translateY(calc(14px * (1 - var(--drag)))) scale(calc(.94 + .06 * var(--drag))); }
+  .card[data-pos="2"] { z-index: 2; transform: translateY(calc(28px - 14px * var(--drag))) scale(calc(.88 + .06 * var(--drag))); }
+  .card[data-pos="3"] { z-index: 1; opacity: 0; transform: translateY(28px) scale(.88); }
+  .card[data-pos="out"] { z-index: 5; pointer-events: none; }
+  .card[data-pos="gone"] { opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(28px) scale(.88); transition: none; }
+  .card::before { /* veil: dims the cards underneath (the same tone as opacity .72 and .4 on this ground) while they stay opaque */
+    content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; background: var(--bg); opacity: 0; transition: opacity .5s var(--ease);
+  }
+  .card[data-pos="1"]::before { opacity: .28; }
+  .card[data-pos="2"]::before, .card[data-pos="3"]::before { opacity: .6; }
+  .card::after { /* sheen that follows the pointer */
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(360px circle at var(--sx, 50%) var(--sy, 0%), rgba(255,255,255,.09), rgba(255,255,255,0) 65%);
+  }
+  .card-top { display: flex; align-items: center; gap: 14px; }
+  .glyph { width: 46px; height: 46px; flex: none; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+  .glyph svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .card h3 { font-size: 22px; line-height: 26px; font-weight: 700; letter-spacing: -.02em; }
+  .card .place { font-size: 15px; line-height: 20px; color: var(--quiet); }
+  .card hr { width: 100%; height: 1px; margin: 16px 0; border: 0; background: rgba(84,84,88,.6); }
+  .fit-line { display: flex; justify-content: space-between; align-items: baseline; font-size: 15px; color: var(--quiet); }
+  .fit-line b { font-size: 17px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
+  .fit-bar { height: 4px; margin-top: 10px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .fit-bar i { display: block; height: 100%; border-radius: 4px; background: #fff; }
+  .checks li { display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 26px; }
+  .checks li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fff; flex: none; }
+  .checks li.near::before { background: transparent; box-shadow: inset 0 0 0 1.5px #fff; }
+  .checks span { margin-left: auto; color: var(--quiet); }
+  .draft-peek { font-size: 14px; line-height: 20px; color: var(--quiet); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .draft-peek b { display: block; margin-bottom: 4px; font-size: 15px; font-weight: 600; color: #fff; }
+  .stamp { position: absolute; top: 20px; z-index: 2; height: 34px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 999px; font-size: 15px; font-weight: 600; opacity: 0; pointer-events: none; }
+  .stamp.yes { left: 9px; top: 28px; background: #fff; color: #000; opacity: var(--yes, 0); }
+  .stamp.no { right: 20px; background: #000; color: #fff; box-shadow: inset 0 0 0 1.5px #fff; opacity: var(--no, 0); }
+  .empty { position: absolute; inset: 0 0 44px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; border-radius: 28px; box-shadow: inset 0 0 0 1px var(--hair); color: var(--muted); opacity: 0; visibility: hidden; transition: opacity .5s ease-out .2s; }
+  .stack.spent .empty { opacity: 1; visibility: visible; }
+  /* The two decisions, as in the app */
+  .decide { position: relative; z-index: 6; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(100%, 380px); margin-top: 4px; }
+  .decide button { height: 54px; border: 0; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; font-size: 17px; font-weight: 600; cursor: pointer; box-shadow: 0 12px 30px -8px rgba(0,0,0,.8); transition: transform .2s var(--ease), opacity .2s ease-out, background .2s ease-out; }
+  .decide button:active { transform: scale(.96); }
+  .decide button:disabled { opacity: .35; cursor: default; }
+  .decide svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .decide .no { background: #1c1c1e; color: #fff; box-shadow: inset 0 0 0 1px var(--hair-strong), 0 12px 30px -8px rgba(0,0,0,.8); }
+  .decide .no:hover:not(:disabled) { background: #2a2a2d; }
+  .decide .yes { background: #fff; color: #000; }
+  .decide .yes:hover:not(:disabled) { opacity: .88; }
+  @media (max-width: 900px) {
+    .try .wrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "stage" "after"; }
+    .try-copy { padding-top: 0; }
+    .try-stage { margin-top: 30px; }
+    .watcher { margin-bottom: 16px; }
+    .try-after { margin-top: 44px; }
+    .keys { display: none; }
+  }
+  @media (max-width: 359px) { .decide button { font-size: 15px; gap: 6px; white-space: nowrap; } }
+  @media (max-width: 359px) { .console-head { gap: 8px; } .console-head .today { gap: 6px; } }
+
+  /* ---------------- Around the clock: one day with Headly ----------------
+     A 24-hour dial and the moments of a day, in three presentations of the same markup:
+     a plain list (the default: reduced motion, or no script), a pinned stage on wide
+     screens (the scroll moves the hand), and a stepper on phones (buttons and swipes). */
+  .clock { --tm: clamp(52px, 6.6vw, 100px); }
+  .clock .wrap { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .day-copy { min-width: 0; }
+  /* The dial: a glass disc, a canvas over it (decorative) and the mark in the centre. */
+  .day-dial { position: relative; justify-self: center; width: min(112%, 620px, calc(100vh - 236px)); min-width: 300px; aspect-ratio: 1; background: radial-gradient(closest-side, rgba(255,255,255,.07), rgba(255,255,255,0)); }
+  html:not(.js) .day-dial { display: none; }
+  .day-face { position: absolute; inset: 0; will-change: transform; }
+  .day-face::before { content: ""; position: absolute; inset: 8.333%; border-radius: 50%; background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.028)); box-shadow: inset 0 0 0 1px var(--hair), inset 0 1px 0 rgba(255,255,255,.10), 0 40px 120px -20px rgba(0,0,0,.9); }
+  .day-face canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .day-face .mark { position: absolute; left: 50%; top: 50%; width: 14.2%; height: 14.2%; transform: translate(-50%, -50%); color: #fff; }
+  .is-pinned .day-face canvas { cursor: grab; }
+  .is-pinned .day-face.turning canvas { cursor: grabbing; }
+  /* The moments. As a list each one carries its own time; in the pinned stage and the stepper
+     they share one place and the large time above them follows the hand. */
+  .day-scene + .day-scene { margin-top: 26px; padding-top: 26px; border-top: 1px solid var(--hair); }
+  .day-when { display: flex; align-items: baseline; gap: 10px; font-size: 14px; line-height: 20px; color: var(--quiet); }
+  .day-when b { font-family: var(--font-mono); font-weight: 500; font-size: 13px; color: #fff; }
+  .day-title { margin-top: 8px; font-family: var(--font-brand); font-weight: 600; font-size: 26px; line-height: 1.1; letter-spacing: -.03em; text-wrap: balance; }
+  .day-scene:not([data-scene="0"]) .lead { margin-top: 10px; font-size: 16px; line-height: 1.5; }
+  .day-readout, .day-cue, .day-rail { display: none; }
+  .is-list .day-scene.is-current .day-when { color: #fff; }
+
+  .is-flow .day-scenes { display: grid; }
+  .is-flow .day-scene { grid-area: 1 / 1; align-self: start; margin: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; will-change: opacity, transform; }
+  .is-flow .day-scene.is-current { pointer-events: auto; }
+  .is-flow .day-scene:not([data-scene="0"]) { padding-top: calc(18px + var(--tm) * .9 + 34px + clamp(18px, 3.4vh, 30px)); }
+  .is-flow .day-when { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .is-flow .day-title { margin-top: 0; font-size: clamp(34px, 4.8vw, 62px); line-height: 1.02; letter-spacing: -.035em; }
+  .is-flow .day-scene:not([data-scene="0"]) .lead { margin-top: 20px; font-size: clamp(17px, 1.35vw, 19px); }
+  .is-flow .day-readout { grid-area: 1 / 1; align-self: start; z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-top: 18px; opacity: 0; }
+  .day-readout .t { display: block; font-family: var(--font-brand); font-weight: 600; font-size: var(--tm); line-height: .9; letter-spacing: -.045em; font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+  .day-readout .s { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 14px; line-height: 20px; color: var(--muted); white-space: nowrap; }
+  .day-readout .s::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: pulse 1.8s ease-in-out infinite; }
+  section:not(.live-now) .day-readout .s::before { animation-play-state: paused; }
+  .day-steps { display: none; gap: 8px; }
+  .day-steps .pill { width: 44px; height: 44px; padding: 0; }
+  .day-steps svg { width: 14px; height: 14px; }
+  .is-stepper .day-steps { display: flex; }
+  .is-stepper .day-stage { touch-action: pan-y; }
+  .is-flow .day-cue { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 8px 0; border: 0; background: none; font-size: 15px; color: var(--muted); cursor: pointer; transition: color .2s ease-out; }
+  .day-cue:hover { color: #fff; }
+  .day-cue svg { width: 14px; height: 14px; transition: transform .25s var(--ease); }
+  .is-stepper .day-cue:hover svg { transform: translateX(4px); }
+  .is-pinned .day-cue svg { transform: rotate(90deg); }
+  .is-pinned .day-cue:hover svg { transform: rotate(90deg) translateX(4px); }
+  /* The moments of the day along a line. Each is a button that goes to its moment. */
+  .js .day-rail { display: block; position: relative; grid-column: 1 / -1; margin-top: 8px; }
+  .day-rail ol { display: flex; justify-content: space-between; padding-top: 10px; }
+  .day-rail .track, .day-rail .fill { position: absolute; top: 0; left: 26px; right: 26px; height: 1px; background: var(--hair-strong); }
+  .day-rail .fill { background: #fff; opacity: .7; transform-origin: 0 50%; transform: scaleX(0); }
+  .day-rail button { position: relative; width: 52px; height: 44px; padding: 0; border: 0; background: none; border-radius: 8px; cursor: pointer; font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; color: var(--quiet); transition: color .25s ease-out; }
+  .day-rail button::before { content: ""; position: absolute; left: 50%; top: -13px; width: 1px; height: 7px; background: currentColor; }
+  .day-rail button.past { color: var(--muted); }
+  .day-rail button:hover, .day-rail button[aria-current="true"] { color: #fff; }
+
+  /* Wide screens: the stage is pinned while the day runs. The page keeps scrolling; nothing is held. */
+  .clock.is-pinned { padding: 0; height: 500vh; --tm: clamp(52px, min(6.6vw, 10.5vh), 100px); }
+  .is-pinned .day-stage { position: sticky; top: 0; height: 100vh; height: 100svh; }
+  .is-pinned .day-stage .wrap { position: relative; height: 100%; padding-top: 64px; padding-bottom: 92px; align-content: center; }
+  .is-pinned .h2, .is-pinned .day-title { font-size: clamp(34px, min(4.8vw, 6.9vh), 62px); }
+  .is-pinned .figures { margin-top: min(44px, 4.6vh); }
+  .is-pinned .day-rail { position: absolute; left: 0; right: 0; bottom: 20px; margin: 0; }   /* its containing block is the grid area, already inside the page margin */
+  .clock.is-pinned.is-shot { height: auto; }
+  .is-pinned.is-shot .day-stage { position: relative; height: 100vh; }
+
+  .figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 44px; }
+  .figures li { padding-top: 16px; border-top: 1px solid var(--hair-strong); }
+  .figures .k { display: block; font-size: 13px; line-height: 18px; color: var(--quiet); }
+  .figures strong { display: block; margin-top: 6px; font-family: var(--font-brand); font-weight: 600; font-size: clamp(40px, 4.4vw, 60px); line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .figures strong small { font-size: .42em; letter-spacing: -.01em; color: var(--muted); margin-left: 4px; }
+  .figures .l { display: block; margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--muted); }
+  .is-list.clock .wrap { align-items: start; grid-template-rows: auto 1fr; }
+  .is-list .day-dial { grid-column: 1; grid-row: 1; }
+  .is-list .day-rail { grid-column: 1; grid-row: 2; align-self: start; }
+  .is-list .day-copy { grid-column: 2; grid-row: 1 / span 2; }
+  .is-list .day-scene[data-scene="0"] + .day-scene { margin-top: 36px; }
+  @media (max-width: 900px) {
+    .clock .wrap { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+    .day-copy { display: contents; }
+    .clock .eyebrow { order: 1; }
+    .day-scenes { order: 2; min-width: 0; }
+    .day-dial { order: 3; width: min(100vw - 8px, 460px); margin-top: 20px; }
+    .js .day-rail { order: 4; margin-top: 4px; }
+    .figures { order: 5; }
+    .is-list .day-dial, .is-list .day-rail, .is-list .day-copy { grid-column: auto; grid-row: auto; }
+    .is-list .day-dial { order: 2; margin-top: 28px; }
+    .is-list .day-rail { order: 3; }
+    .is-list .day-scenes { order: 4; margin-top: 28px; }
+    .is-flow .day-scene:not([data-scene="0"]) { padding-top: calc(18px + var(--tm) * .9 + 34px + 20px); }
+  }
+  @media (max-width: 480px) {
+    .figures { gap: 14px; } .figures .l { font-size: 13px; }
+    .day-rail button { width: 44px; font-size: 11px; }
+    .day-rail .track, .day-rail .fill { left: 22px; right: 22px; }
+  }
+  @media (max-width: 359px) { .day-rail button { width: 40px; } .day-rail .track, .day-rail .fill { left: 20px; right: 20px; } }
+  /* A long status line never pushes the two step buttons sideways or off the screen. On the narrowest phones they sit beside the time and the line runs beneath them. */
+  .is-stepper .day-readout, .is-stepper .day-readout > p { min-width: 0; }
+  .is-stepper .day-steps, .is-stepper .day-readout .s::before { flex: none; }
+  @media (max-width: 359px) { .is-stepper .day-readout { align-items: flex-start; } }
+
+  /* ---------------- Why Headly ---------------- */
+  .why-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: clamp(40px, 6vw, 72px); }
+  .why { padding: 22px 22px 26px; border-radius: 28px; display: flex; flex-direction: column; transform-style: preserve-3d; transition: transform .35s var(--ease); }
+  .why .viz { height: 210px; border-radius: 18px; background: rgba(0,0,0,.35); box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); display: grid; place-items: center; padding: 20px; overflow: hidden; }
+  .why h3 { margin-top: 24px; font-family: var(--font-brand); font-weight: 600; font-size: 26px; line-height: 1.1; letter-spacing: -.03em; }
+  .why p { margin-top: 10px; font-size: 16px; color: var(--muted); }
+  .fit { width: 100%; max-width: 260px; }
+  .fit .fit-line b { font-size: 22px; }
+  .fit ul { margin-top: 12px; }
+  .how-lead { max-width: 640px; }
+  .fit li { display: flex; align-items: center; gap: 10px; font-size: 13px; line-height: 21px; color: var(--muted); opacity: 0; transform: translateX(-8px); transition: opacity .5s var(--ease), transform .5s var(--ease); transition-delay: calc(.5s + var(--i) * .22s); }
+  .fit li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fff; }
+  .fit li span { margin-left: auto; color: #fff; }
+  .in .fit li { opacity: 1; transform: none; }
+  .fit .fit-bar i { transform-origin: 0 50%; transform: scaleX(0); transition: transform 1.4s var(--ease) .3s; }
+  .in .fit .fit-bar i { transform: scaleX(.94); }
+  .ticket { position: relative; width: 100%; max-width: 260px; padding: 20px 22px; border-radius: 18px; background: #fff; color: #000; overflow: hidden; -webkit-mask-image: radial-gradient(circle 9px at 0 62%, transparent 98%, #000), radial-gradient(circle 9px at 100% 62%, transparent 98%, #000); -webkit-mask-composite: source-in; mask-image: radial-gradient(circle 9px at 0 62%, transparent 98%, #000), radial-gradient(circle 9px at 100% 62%, transparent 98%, #000); mask-composite: intersect; }
+  .ticket b { display: block; font-family: var(--font-brand); font-weight: 700; font-size: 34px; line-height: 1; letter-spacing: -.04em; }
+  .ticket span { display: block; margin-top: 6px; font-size: 13px; color: #4d4d4d; }
+  .ticket hr { margin: 18px 0 14px; border: 0; border-top: 1.5px dashed rgba(0,0,0,.28); }
+  .ticket .row2 { display: flex; align-items: center; justify-content: space-between; font-family: var(--font-mono); font-size: 12px; color: #000; }
+  .ticket .mark { font-size: 20px; color: #0a0a0a; }
+  .ticket::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, rgba(0,0,0,0), rgba(0,0,0,.08), rgba(0,0,0,0)); animation: sheen 5s ease-in-out infinite; }
+  @keyframes sheen { 0%, 55% { transform: translateX(0); } 100% { transform: translateX(480%); } }
+  .gate { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+  .gate .status { font-size: 14px; color: var(--muted); min-height: 20px; }
+  .gate button { position: relative; height: 50px; min-width: 170px; padding: 0 26px; border: 0; border-radius: 999px; background: #fff; color: #000; font-size: 17px; font-weight: 600; cursor: pointer; transition: transform .2s var(--ease), background .3s, color .3s, box-shadow .3s; }
+  .gate button::before { content: ""; position: absolute; inset: -7px; border-radius: 999px; box-shadow: 0 0 0 1px rgba(255,255,255,.5); animation: halo 2.4s ease-out infinite; }
+  @keyframes halo { 0% { opacity: .9; transform: scale(.96); } 100% { opacity: 0; transform: scale(1.12); } }
+  .gate button:active { transform: scale(.96); }
+  .gate.ok button { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px #fff; }
+  .gate.ok button::before { animation: none; opacity: 0; }
+  .gate .count { font-family: var(--font-mono); font-size: 12px; color: var(--quiet); }
+  @media (max-width: 900px) { .why-grid { grid-template-columns: minmax(0, 1fr); } }
+
+  /* ---------------- Reviews ---------------- */
+  .reviews { overflow: hidden; }
+  .belt { margin-top: clamp(40px, 6vw, 64px); display: grid; gap: 20px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+  .lane { display: flex; gap: 20px; width: max-content; animation: lane 70s linear infinite; }
+  .lane.back { animation-direction: reverse; animation-duration: 84s; }
+  .belt:hover .lane, .belt:focus-within .lane, .belt.held .lane { animation-play-state: paused; }
+  section:not(.live-now) .lane { animation-play-state: paused; }
+  @keyframes lane { to { transform: translateX(calc(-50% - 10px)); } }
+  .quote { width: min(400px, 78vw); padding: 24px 26px; border-radius: 24px; flex: none; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 1px 0 rgba(255,255,255,.10); }
+  .quote blockquote { font-family: var(--font-brand); font-weight: 500; font-size: 20px; line-height: 1.3; letter-spacing: -.015em; text-wrap: pretty; }
+  .quote figcaption { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+  .quote figcaption::before { content: ""; width: 18px; height: 1px; background: var(--hair-strong); }
+
+  /* ---------------- Sign-up at the end ---------------- */
+  .end { padding-bottom: clamp(72px, 10vh, 120px); text-align: center; overflow: hidden; }
+  #ring { position: absolute; left: 50%; top: 0; width: 1100px; max-width: none; height: 1100px; transform: translate(-50%, -28%); pointer-events: none; opacity: .9; }
+  .end .wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
+  .end .big { font-size: clamp(96px, 13vw, 168px); cursor: pointer; background: none; border: 0; padding: 0; border-radius: 50%; color: #fff; line-height: 0; }
+  .end .h2 { margin-top: 44px; font-size: clamp(38px, 6vw, 84px); letter-spacing: -.045em; }
+  .end .lead { margin-left: auto; margin-right: auto; max-width: 600px; }
+  .end .signup-slot { margin-left: auto; margin-right: auto; text-align: left; }
+  .end .signup-note { text-align: center; padding-left: 0; }
+  .end .coming { margin-top: 12px; font-family: var(--font-mono); font-size: 12px; color: var(--quiet); }
+  /* The ring's ticks pass behind these lines; a halo in the page colour keeps a bright tick from reading as part of a letter. */
+  .end .lead, .end .signup-note, .end .coming { text-shadow: 0 0 4px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg), 0 0 8px var(--bg); }
+
+  /* ---------------- Footer ---------------- */
+  footer { border-top: 1px solid var(--hair); padding: 40px 0 44px; }
+  footer .wrap { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 28px 40px; }
+  footer .slogan { margin-top: 10px; font-family: var(--font-brand); font-weight: 500; font-size: 15px; color: var(--muted); }
+  footer nav { display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 14px; color: var(--muted); }
+  footer nav a { padding: 6px 0; }
+  footer nav a:hover { color: #fff; }
+  footer .fine { width: 100%; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.07); font-size: 13px; color: var(--quiet); }
+
+  /* ---------------- Reduced motion: everything becomes a cut or a fade ---------------- */
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .js .inner, .js .steps > li, .eyes, .cta, .quiet, .time, .city, .offset, figure, .bar .lockup, .signup, .signup-slot.done .signup-done { transition: none; }
-    .js .panel:not(.seen) .inner, .js .panel:not(.seen) .steps > li { opacity: 1; transform: none; }
-    figure.away { transform: none; }
+    *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+    .js [data-reveal] { opacity: 1; transform: none; }
+    .console { --rx: 0deg !important; --ry: 0deg !important; }
+    .sheet i { transform: none; } .sheet .done { opacity: 1; }
+    .mini svg circle, .mini svg path { stroke-dashoffset: 0; }
+    .mini .c.front { opacity: 0; } .mini .c.back { transform: none; opacity: 1; }
+    .belt { -webkit-mask-image: none; mask-image: none; max-width: 1240px; margin-left: auto; margin-right: auto; padding: 0 var(--pad); }
+    .lane { width: auto; flex-wrap: wrap; }
+    .quote { flex: 1 1 320px; width: auto; }
+    .lane [aria-hidden] { display: none; }
+    .fit li { opacity: 1; transform: none; } .fit .fit-bar i { transform: scaleX(.94); }
   }
+  /* Screenshot hook (?shot=N): no transitions, everything revealed. See the end of the script. */
+  .shot *, .shot *::before, .shot *::after { transition: none !important; }
+  .shot [data-reveal] { opacity: 1 !important; transform: none !important; animation: none !important; }
+  .shot .fit li { opacity: 1; transform: none; } .shot .fit .fit-bar i { transform: scaleX(.94); }
+  .shot .hero { min-height: 100vh; }
 </style>
 </head>
-<body data-at="updates">
-<header class="bar">
-  <a class="lockup" href="#updates" aria-label="Headly, back to the top">
-    <svg viewBox="0 0 120 120" aria-hidden="true">
-      <defs>
-        <mask id="eyes-bar">
-          <rect width="120" height="120" fill="#fff"/>
-          <g class="eyes">
-            <rect x="60" y="36" width="15" height="32" rx="7.5" fill="#000"/>
-            <rect x="84" y="36" width="15" height="32" rx="7.5" fill="#000"/>
-          </g>
-        </mask>
-      </defs>
-      <circle cx="60" cy="60" r="58" mask="url(#eyes-bar)"/>
-    </svg>
-    <span aria-hidden="true">Headly</span>
-  </a>
-  <nav aria-label="Page">
-    <a href="#how">How it works</a>
-    <a href="#reviews">Reviews</a>
-  </nav>
-  <a class="bar-signin" href="#sign-in">Sign in</a>
+<body>
+
+<!-- ============ Top bar ============ -->
+<header class="bar" id="bar">
+  <div class="wrap">
+    <a class="lockup" href="#top" aria-label="Headly, back to the top">
+      <span class="mark" data-mark aria-hidden="true"></span>
+      <span aria-hidden="true">Headly</span>
+    </a>
+    <nav aria-label="Page">
+      <a href="#how">How it works</a>
+      <a href="#try">Try it</a>
+      <a href="#clock">Around the clock</a>
+      <a href="#reviews">Reviews</a>
+    </nav>
+    <a class="pill" href="#signup">Sign up</a>
+  </div>
+  <span class="progress" id="progress" aria-hidden="true"></span>
 </header>
 
-<main>
-<section class="panel seen" id="updates">
-  <div class="inner">
-    <svg class="mark" id="updates-mark" viewBox="0 0 120 120" role="button" tabindex="0" aria-pressed="false" aria-label="Headly. Move its eyes">
-      <defs>
-        <mask id="eyes-updates">
-          <rect width="120" height="120" fill="#fff"/>
-          <g class="eyes">
-            <rect x="60" y="36" width="15" height="32" rx="7.5" fill="#000"/>
-            <rect x="84" y="36" width="15" height="32" rx="7.5" fill="#000"/>
-          </g>
-        </mask>
-      </defs>
-      <circle cx="60" cy="60" r="58" mask="url(#eyes-updates)"/>
-    </svg>
-    <h2 class="title">Want to know more?</h2>
-    <p class="lead">Leave your email and we’ll send you more about Headly.</p>
-    <div class="signup-slot" id="signup-slot">
-      <form class="signup" id="signup" novalidate>
-        <input type="hidden" name="_subject" value="New Headly sign-up">
-        <div class="field">
-          <label class="sr-only" for="signup-email">Email address</label>
-          <input id="signup-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Email address" required aria-describedby="signup-note">
-          <button type="submit">Sign up</button>
+<main id="top">
+
+<!-- ============ Hero: the live console ============ -->
+<section class="hero" id="hero" data-section>
+  <canvas id="dial" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="hero-copy">
+      <p class="chip-line" data-reveal><i aria-hidden="true"></i>Coming January 2027</p>
+      <h1 data-reveal style="--d:1">Your AI headhunter,<br> working <em>around<br> the clock.</em></h1>
+      <p class="lead" data-reveal style="--d:2">Headly finds roles that fit your experience and preferences, and drafts each application. You approve with a swipe.</p>
+      <div class="signup-slot" data-reveal style="--d:3" data-signup>
+        <form class="signup" novalidate>
+          <input type="hidden" name="_subject" value="New Headly sign-up">
+          <div class="field">
+            <label class="sr-only" for="email-hero">Email address</label>
+            <input id="email-hero" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Email address" required aria-describedby="note-hero">
+            <button type="submit">Sign up</button>
+          </div>
+          <p class="signup-note" id="note-hero" role="status" data-default="Sign up by December 31, 2026 for 30 days free.">Sign up by December 31, 2026 for 30 days free.</p>
+        </form>
+        <p class="signup-done" role="status" tabindex="-1"></p>
+      </div>
+      <a class="hero-more" href="#try" data-reveal style="--d:4">Try it yourself
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4"/></svg>
+      </a>
+    </div>
+
+    <!-- The console is an illustration of the product; its text alternative is the paragraph below. -->
+    <p class="sr-only">Illustration: Headly searches for roles, checks each one against your experience and preferences, drafts an application for each role that fits, and waits for your approval.</p>
+    <div class="stage3d" data-reveal style="--d:2" aria-hidden="true">
+      <div class="console glass" id="console">
+        <div class="console-head">
+          <span class="mark" data-mark></span>
+          <b>Headly</b>
+          <span class="live"><span id="now">00:00:00</span> · Searching</span>
+          <div class="today">
+            <span>Drafts today</span>
+            <strong><span id="ready">12</span> / 30</strong>
+            <svg viewBox="0 0 26 26"><circle class="t-track" cx="13" cy="13" r="10"/><circle class="t-fill" id="ready-ring" cx="13" cy="13" r="10" stroke-dasharray="62.83" stroke-dashoffset="62.83"/></svg>
+          </div>
         </div>
-        <p class="signup-note" id="signup-note" role="status"></p>
-      </form>
-      <p class="signup-done" id="signup-done" role="status" tabindex="-1"></p>
-    </div>
-    <p class="coming">Coming January 2027</p>
-  </div>
-  <a class="cue" href="#home" aria-label="About Headly">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
-  </a>
-</section>
-
-<section class="panel" id="home">
-  <div class="inner">
-    <h1 class="lockup" aria-label="Headly">
-      <svg viewBox="0 0 120 120" role="button" tabindex="0" aria-label="Move Headly's eyes" style="cursor:pointer;border-radius:50%">
-        <defs>
-          <mask id="eyes-home">
-            <rect width="120" height="120" fill="#fff"/>
-            <g class="eyes">
-              <rect x="60" y="36" width="15" height="32" rx="7.5" fill="#000"/>
-              <rect x="84" y="36" width="15" height="32" rx="7.5" fill="#000"/>
-            </g>
-          </mask>
-        </defs>
-        <circle cx="60" cy="60" r="58" mask="url(#eyes-home)"/>
-      </svg>
-      <span aria-hidden="true">Headly</span>
-    </h1>
-    <p class="slogan">Your AI headhunter</p>
-    <p class="pitch">It finds the roles and drafts your answers. You approve. Headly applies.</p>
-    <div class="actions">
-      <a class="cta" href="#sign-in">Get started</a>
-      <a class="quiet" href="#sign-in">Sign in</a>
+        <div class="console-body">
+          <div class="pane">
+            <div class="pane-title"><span>Roles</span><span>Preference fit</span></div>
+            <div class="stream" id="stream"></div>
+          </div>
+          <div class="pane">
+            <div class="pane-title"><span>Draft</span><span id="draft-n">Answer 1 of 3</span></div>
+            <p class="draft-role" id="draft-role"></p>
+            <p class="draft-place" id="draft-place"></p>
+            <p class="draft-q" id="draft-q"></p>
+            <p class="draft-a"><span id="draft-a"></span><i class="caret"></i></p>
+            <div class="draft-foot">
+              <span class="tag" id="draft-state">Drafting</span>
+              <span class="tag">Resume attached</span>
+            </div>
+          </div>
+        </div>
+        <ol class="pipe" id="pipe">
+          <li class="on"><span>01</span>Search</li>
+          <li><span>02</span>Match</li>
+          <li><span>03</span>Draft</li>
+          <li><span>04</span>Your approval</li>
+        </ol>
+        <div class="plate plate-a">
+          <svg class="ring" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12"/><path d="M9 14.5l3.4 3.4L19.2 11"/></svg>
+          <div>Nothing is sent<small>without your approval</small></div>
+        </div>
+        <div class="plate plate-b">
+          <div>About two minutes a day<small>to review your applications</small></div>
+        </div>
+      </div>
     </div>
   </div>
-  <a class="cue" href="#how" aria-label="How it works">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
-  </a>
 </section>
 
-<section class="panel" id="how">
-  <div class="inner">
-    <h2 class="title">How it works</h2>
-    <ol class="steps" role="list">
-      <li style="--i:0">
-        <span class="step-n" aria-hidden="true">1</span>
-        <h3>Headly finds<br>the roles</h3>
+<!-- ============ How it works ============ -->
+<section id="how" data-section>
+  <div class="wrap">
+    <p class="eyebrow" data-reveal>How it works</p>
+    <h2 class="h2" data-reveal style="--d:1">Three steps. Two of them are Headly’s.</h2>
+    <p class="lead how-lead" data-reveal style="--d:1">Setup takes two things: upload your resume and complete a short interview in ChatGPT or Claude. From there, Headly handles the entire application process. You swipe right to approve, left to pass.</p>
+    <ol class="steps">
+      <li class="step glass" data-reveal style="--d:1">
+        <div class="viz" aria-hidden="true">
+          <svg class="radar" viewBox="0 0 168 168">
+            <circle class="orbit" cx="84" cy="84" r="28"/><circle class="orbit" cx="84" cy="84" r="50"/>
+            <circle class="ticks" cx="84" cy="84" r="70"/><circle class="ticks long" cx="84" cy="84" r="67.5" transform="rotate(-.3 84 84)"/>
+            <g class="sweep"><path d="M84 84 L84 12 A72 72 0 0 0 33 33 Z" fill="url(#sweepfill)"/><line x1="84" y1="84" x2="84" y2="10" stroke="#fff" stroke-width="1.2"/></g>
+            <defs><linearGradient id="sweepfill" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+            <circle class="blip" cx="118" cy="50" r="3" style="animation-delay:-4.4s"/>
+            <circle class="blip" cx="126" cy="108" r="3" style="animation-delay:-3.35s"/>
+            <circle class="blip" cx="62" cy="124" r="3" style="animation-delay:-2.1s"/>
+            <circle class="blip" cx="46" cy="66" r="3" style="animation-delay:-.9s"/>
+            <circle cx="84" cy="84" r="3" fill="#fff"/>
+          </svg>
+        </div>
+        <span class="n">01</span>
+        <h3>Headly finds the roles</h3>
         <p>It searches day and night for roles that fit you.</p>
       </li>
-      <li style="--i:1">
-        <span class="step-n" aria-hidden="true">2</span>
-        <h3>It drafts<br>your answers</h3>
-        <p>Every question gets a draft you can edit.</p>
+      <li class="step glass" data-reveal style="--d:2">
+        <div class="viz" aria-hidden="true">
+          <div class="sheet">
+            <span class="q">Why this role?</span>
+            <i></i><i></i><i></i><i></i>
+            <span class="tag on done">Draft ready</span>
+          </div>
+        </div>
+        <span class="n">02</span>
+        <h3>It drafts your applications</h3>
+        <p>Each one is drafted in full for your review.</p>
       </li>
-      <li style="--i:2">
-        <span class="step-n" aria-hidden="true">3</span>
-        <h3>You approve.<br>Headly applies.</h3>
-        <p>Nothing goes out without your yes.</p>
+      <li class="step glass" data-reveal style="--d:3">
+        <div class="viz" aria-hidden="true">
+          <div class="mini">
+            <div class="c back"></div><div class="c front"></div>
+            <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><path d="M14 22.5l5.5 5.5L30.5 17"/></svg>
+          </div>
+        </div>
+        <span class="n">03</span>
+        <h3>You approve. Headly applies.</h3>
+        <p>Nothing is sent without your approval.</p>
       </li>
     </ol>
   </div>
 </section>
 
-<section class="panel" id="numbers">
-  <div class="inner">
-    <svg class="mark" id="numbers-mark" viewBox="0 0 120 120" role="button" tabindex="0" aria-pressed="false" aria-label="Headly. Move its eyes">
-      <defs>
-        <mask id="eyes-numbers">
-          <rect width="120" height="120" fill="#fff"/>
-          <g class="eyes">
-            <rect x="60" y="36" width="15" height="32" rx="7.5" fill="#000"/>
-            <rect x="84" y="36" width="15" height="32" rx="7.5" fill="#000"/>
-          </g>
-        </mask>
-      </defs>
-      <circle cx="60" cy="60" r="58" mask="url(#eyes-numbers)"/>
-    </svg>
-    <h2 class="title">Headly in numbers</h2>
-    <dl class="figures" id="figures"></dl>
-  </div>
-</section>
-
-<section class="panel" id="clock">
-  <div class="inner" id="clock-frame">
-    <h2 class="title">Around the clock</h2>
-    <p class="lead">Headly keeps finding roles and drafting answers, day and night.</p>
-    <div class="dial">
-      <svg viewBox="0 0 240 240" role="img" id="dial" aria-label="Clock for New York">
-        <defs>
-          <mask id="eyes-clock" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">
-            <rect width="120" height="120" fill="#fff"/>
-            <g id="clock-eyes">
-              <rect x="60" y="36" width="15" height="32" rx="7.5" fill="#000"/>
-              <rect x="84" y="36" width="15" height="32" rx="7.5" fill="#000"/>
-            </g>
-          </mask>
-        </defs>
-        <circle class="ring-line" cx="120" cy="120" r="100"/>
-        <g id="ticks"></g>
-        <text class="time" id="time" x="120" y="118" text-anchor="middle" dominant-baseline="middle"></text>
-        <text class="status" x="120" y="150" text-anchor="middle">Headly is searching</text>
-        <!-- The mark stays upright; only its position and its eyes move. -->
-        <g id="clock-mark" role="button" tabindex="0" aria-label="Headly. Move its eyes" style="cursor:pointer;outline:none" transform="translate(120 20)">
-          <circle class="halo" r="25"/>
-          <g transform="translate(-19.8 -19.8) scale(.33)">
-            <circle class="head" cx="60" cy="60" r="58" mask="url(#eyes-clock)"/>
-          </g>
-        </g>
-      </svg>
+<!-- ============ Try it: swipe the stack ============ -->
+<section class="try" id="try" data-section>
+  <div class="wrap">
+    <div class="try-copy">
+      <p class="eyebrow" data-reveal>Try it</p>
+      <h2 class="h2" data-reveal style="--d:1">Swipe to decide.</h2>
+      <p class="lead" data-reveal style="--d:2">Headly presents each role with its application drafted. Swipe right to approve, or left if you are not interested.</p>
+      <p class="keys" data-reveal style="--d:3"><kbd aria-hidden="true">←</kbd> Not interested <kbd aria-hidden="true" style="margin-left:14px">→</kbd> Apply <span class="sr-only">Use the left and right arrow keys.</span></p>
     </div>
-    <p class="city" id="city">New York</p>
-    <p class="offset" id="offset"></p>
-  </div>
-</section>
 
-<section class="panel" id="reviews">
-  <div class="inner">
-    <svg class="mark" viewBox="0 0 120 120" role="button" tabindex="0" aria-pressed="false" aria-label="Headly. Move its eyes">
-      <defs>
-        <mask id="eyes-reviews">
-          <rect width="120" height="120" fill="#fff"/>
-          <g class="eyes">
-            <rect x="60" y="36" width="15" height="32" rx="7.5" fill="#000"/>
-            <rect x="84" y="36" width="15" height="32" rx="7.5" fill="#000"/>
-          </g>
-        </mask>
-      </defs>
-      <circle cx="60" cy="60" r="58" mask="url(#eyes-reviews)"/>
-    </svg>
-    <h2 class="title">What people say</h2>
-    <div class="stage" aria-live="polite">
-      <figure id="review">
-        <blockquote id="quote"></blockquote>
-        <figcaption><b id="who"></b><span id="role"></span></figcaption>
-      </figure>
+    <div class="try-stage" data-reveal style="--d:2">
+      <div class="watcher" id="watcher" aria-hidden="true">
+        <svg class="receipt" viewBox="0 0 84 84"><circle cx="42" cy="42" r="40"/></svg>
+        <span class="mark" data-mark="demo"></span>
+      </div>
+      <div class="stack" id="stack" tabindex="0" role="group" aria-label="Role cards. Press the right arrow key to apply, or the left arrow key if you are not interested.">
+        <div class="empty">
+          <p>You have reviewed every role.</p>
+          <button class="pill ghost" type="button" id="again">Start again</button>
+        </div>
+      </div>
+      <div class="decide">
+        <button class="no" type="button" id="btn-no"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>Not interested</button>
+        <button class="yes" type="button" id="btn-yes"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5l3.6 3.6 7.4-8"/></svg>Apply</button>
+      </div>
+      <p class="sr-only" role="status" aria-live="polite" id="said"></p>
+    </div>
+
+    <div class="try-after">
+      <dl class="tally" data-reveal style="--d:3">
+        <div><dt>Applied</dt><dd class="num" id="n-yes">0</dd></div>
+        <div><dt>Not interested</dt><dd class="num" id="n-no">0</dd></div>
+      </dl>
+      <div class="invite glass" id="invite">
+        <h3>That is the whole routine.</h3>
+        <p>Headly prepares up to 30 applications a day. Reviewing them takes about two minutes, in the morning or over lunch.</p>
+        <a class="pill" href="#signup">Sign up</a>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="panel" id="sign-in">
-  <div class="inner">
-    <a class="lockup" href="#updates" aria-label="Headly, back to the top">
-      <svg viewBox="0 0 120 120" aria-hidden="true">
-        <defs>
-          <mask id="eyes-mini">
-            <rect width="120" height="120" fill="#fff"/>
-            <g class="eyes">
-              <rect x="60" y="36" width="15" height="32" rx="7.5" fill="#000"/>
-              <rect x="84" y="36" width="15" height="32" rx="7.5" fill="#000"/>
-            </g>
-          </mask>
-        </defs>
-        <circle cx="60" cy="60" r="58" mask="url(#eyes-mini)"/>
-      </svg>
-      <span aria-hidden="true">Headly</span>
-    </a>
-    <h2 class="signin-title">Your Headly workspace</h2>
-    <p class="signin-text">Sign in or create a private workspace with your Apple account.</p>
-    <button class="apple" type="button" aria-label="Continue with Apple"><img src="apple-continue-white.png" alt="" width="208" height="44"></button>
+<!-- ============ Around the clock: one day with Headly ============ -->
+<section class="clock" id="clock" data-section>
+  <div class="day-stage" id="day-stage">
+    <div class="wrap">
+      <!-- The dial is an illustration. Everything it shows is also written in the moments beside it. -->
+      <div class="day-dial" data-reveal aria-hidden="true">
+        <div class="day-face" id="day-face">
+          <canvas id="day-canvas"></canvas>
+          <span class="mark" data-mark="day"></span>
+        </div>
+      </div>
+      <div class="day-copy">
+        <p class="eyebrow" data-reveal>Around the clock</p>
+        <div class="day-scenes" id="day-scenes" data-reveal style="--d:1">
+          <div class="day-readout" id="day-readout">
+            <p aria-hidden="true"><span class="t" id="day-time">00:00</span><span class="s" id="day-status">Searching</span></p>
+            <div class="day-steps">
+              <button class="pill ghost" type="button" id="day-prev" aria-label="Earlier in the day"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7H2M6 3L2 7l4 4"/></svg></button>
+              <button class="pill ghost" type="button" id="day-next" aria-label="Later in the day"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4"/></svg></button>
+            </div>
+          </div>
+          <div class="day-scene" data-scene="0">
+            <h2 class="h2">Headly searches. You review when it suits you.</h2>
+            <p class="lead">Headly finds roles and drafts applications day and night. Your review fits into the morning or a lunch break.</p>
+            <button class="day-cue" type="button" id="day-cue">See a day with Headly
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4"/></svg>
+            </button>
+          </div>
+          <article class="day-scene" data-scene="1">
+            <p class="day-when"><b>02:30</b> Searching</p>
+            <h3 class="day-title">Headly works through the night.</h3>
+            <p class="lead">It searches for roles while you sleep and checks each one against your experience and preferences.</p>
+          </article>
+          <article class="day-scene" data-scene="2">
+            <p class="day-when"><b>07:00</b> Ready for your review</p>
+            <h3 class="day-title">Your shortlist is ready.</h3>
+            <p class="lead">The roles that fit are waiting for you, each with its application already drafted. Headly prepares up to 30 a day.</p>
+          </article>
+          <article class="day-scene" data-scene="3">
+            <p class="day-when"><b>07:30</b> Waiting for your approval</p>
+            <h3 class="day-title">Review in about two minutes.</h3>
+            <p class="lead">Read each role and its draft. Swipe right to approve, or left if you are not interested.</p>
+          </article>
+          <article class="day-scene" data-scene="4">
+            <p class="day-when"><b>09:00</b> Sending approved applications</p>
+            <h3 class="day-title">Your applications are sent.</h3>
+            <p class="lead">Headly sends the applications you approved, and nothing else.</p>
+          </article>
+          <article class="day-scene" data-scene="5">
+            <p class="day-when"><b>12:30</b> Waiting for your approval</p>
+            <h3 class="day-title">A second review over lunch.</h3>
+            <p class="lead">Headly has kept searching through the morning. New roles and their drafts are ready when you are.</p>
+          </article>
+          <article class="day-scene" data-scene="6">
+            <p class="day-when"><b>21:00</b> Searching</p>
+            <h3 class="day-title">Headly is still searching.</h3>
+            <p class="lead">Your review is done for the day. Headly keeps finding roles and drafting applications for tomorrow morning.</p>
+          </article>
+        </div>
+        <ul class="figures">
+          <li data-reveal style="--d:2"><span class="k">Up to</span> <strong><span data-count="30">30</span></strong> <span class="l">applications a day</span></li>
+          <li data-reveal style="--d:3"><span class="k">About</span> <strong><span data-count="2">2</span><small>min</small></strong> <span class="l">to review them</span></li>
+          <li data-reveal style="--d:4"><span class="k">Exactly</span> <strong>0</strong> <span class="l">sent without your approval</span></li>
+        </ul>
+      </div>
+      <!-- The moments along the bottom: the way through the day by keyboard, and a shortcut for everyone. -->
+      <nav class="day-rail" aria-label="Moments of the day" data-reveal style="--d:2">
+        <span class="track" aria-hidden="true"></span><span class="fill" id="day-fill" aria-hidden="true"></span>
+        <ol>
+          <li><button type="button" data-day-go="0" aria-label="Midnight, the start of the day">00:00</button></li>
+          <li><button type="button" data-day-go="1" aria-label="2:30 AM, Headly works through the night">02:30</button></li>
+          <li><button type="button" data-day-go="2" aria-label="7 AM, your shortlist is ready">07:00</button></li>
+          <li><button type="button" data-day-go="3" aria-label="7:30 AM, review in about two minutes">07:30</button></li>
+          <li><button type="button" data-day-go="4" aria-label="9 AM, your applications are sent">09:00</button></li>
+          <li><button type="button" data-day-go="5" aria-label="12:30 PM, a second review over lunch">12:30</button></li>
+          <li><button type="button" data-day-go="6" aria-label="9 PM, Headly is still searching">21:00</button></li>
+        </ol>
+      </nav>
+      <p class="sr-only" role="status" aria-live="polite" id="day-said"></p>
+    </div>
   </div>
 </section>
 
+<!-- ============ Why Headly ============ -->
+<section id="why" data-section>
+  <div class="wrap">
+    <p class="eyebrow" data-reveal>Why Headly</p>
+    <h2 class="h2" data-reveal style="--d:1">Accurate, fair, and yours to decide.</h2>
+    <div class="why-grid">
+      <article class="why glass" data-reveal style="--d:1">
+        <div class="viz" aria-hidden="true">
+          <div class="fit">
+            <div class="fit-line"><span>Preference fit</span><b><span id="fit-n">94</span> / 100</b></div>
+            <div class="fit-bar"><i></i></div>
+            <ul>
+              <li style="--i:0">Experience<span>Checked</span></li>
+              <li style="--i:1">Seniority level<span>Checked</span></li>
+              <li style="--i:2">Location<span>Checked</span></li>
+              <li style="--i:3">Work mode<span>Checked</span></li>
+              <li style="--i:4">Salary expectations<span>Checked</span></li>
+            </ul>
+          </div>
+        </div>
+        <h3>Accurate matches</h3>
+        <p>Every role is checked against your experience, seniority level, location, work mode and salary expectations.</p>
+      </article>
+      <article class="why glass" data-reveal style="--d:2">
+        <div class="viz">
+          <div class="ticket">
+            <b>30 days free</b>
+            <span>then $4.99 a month</span>
+            <hr>
+            <div class="row2"><span>Sign up by Dec 31, 2026</span><span class="mark" data-mark="still" aria-hidden="true"></span></div>
+          </div>
+        </div>
+        <h3>A fair price</h3>
+        <p>Built to be affordable for everyone. Sign up by December 31, 2026 for a code for 30 days free. The standard free trial is 7 days.</p>
+      </article>
+      <article class="why glass" data-reveal style="--d:3">
+        <div class="viz">
+          <div class="gate" id="gate">
+            <span class="count" aria-hidden="true"><span id="gate-n">0</span> sent</span>
+            <button type="button" id="gate-btn">Approve</button>
+            <span class="status" id="gate-status" role="status">Waiting for your approval</span>
+          </div>
+        </div>
+        <h3>You decide what is sent</h3>
+        <p>Headly drafts and waits. Nothing is sent without your approval.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Reviews (quotes and names as on the live page) ============ -->
+<section class="reviews" id="reviews" data-section>
+  <div class="wrap">
+    <p class="eyebrow" data-reveal>Reviews</p>
+    <h2 class="h2" data-reveal style="--d:1">What people say</h2>
+  </div>
+  <div class="belt" id="belt" data-reveal style="--d:2"></div>
+</section>
+
+<!-- ============ Sign-up at the end ============ -->
+<section class="end" id="signup" data-section>
+  <canvas id="ring" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <button class="big" type="button" id="big" aria-label="Headly mark. Press to make it blink." data-reveal><span class="mark" data-mark="big" aria-hidden="true"></span></button>
+    <h2 class="h2" data-reveal style="--d:1">Let Headly do the searching.</h2>
+    <p class="lead" data-reveal style="--d:2">Sign up by December 31, 2026 and receive a code for 30 days free.</p>
+    <div class="signup-slot" data-reveal style="--d:3" data-signup>
+      <form class="signup" novalidate>
+        <input type="hidden" name="_subject" value="New Headly sign-up">
+        <div class="field">
+          <label class="sr-only" for="email-end">Email address</label>
+          <input id="email-end" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Email address" required aria-describedby="note-end">
+          <button type="submit">Sign up</button>
+        </div>
+        <p class="signup-note" id="note-end" role="status" data-default="Then $4.99 a month. Without a code, the free trial is 7 days.">Then $4.99 a month. Without a code, the free trial is 7 days.</p>
+      </form>
+      <p class="signup-done" role="status" tabindex="-1"></p>
+    </div>
+    <p class="coming" data-reveal style="--d:4">Coming January 2027</p>
+  </div>
+</section>
 </main>
 
-<footer class="footer">
-  <div class="footer-inner">
+<!-- ============ Footer ============ -->
+<footer>
+  <div class="wrap">
     <div>
-      <a class="lockup" href="#updates" aria-label="Headly, back to the top">
-        <svg viewBox="0 0 120 120" aria-hidden="true">
-          <defs>
-            <mask id="eyes-foot">
-              <rect width="120" height="120" fill="#fff"/>
-              <g class="eyes">
-                <rect x="60" y="36" width="15" height="32" rx="7.5" fill="#000"/>
-                <rect x="84" y="36" width="15" height="32" rx="7.5" fill="#000"/>
-              </g>
-            </mask>
-          </defs>
-          <circle cx="60" cy="60" r="58" mask="url(#eyes-foot)"/>
-        </svg>
+      <a class="lockup" href="#top" aria-label="Headly, back to the top">
+        <span class="mark" data-mark aria-hidden="true"></span>
         <span aria-hidden="true">Headly</span>
       </a>
-      <p class="footer-slogan">Your AI headhunter</p>
+      <p class="slogan">Your AI headhunter</p>
     </div>
     <nav aria-label="Footer">
-      <a href="#updates">Want to know more</a>
       <a href="#how">How it works</a>
-      <a href="#numbers">Headly in numbers</a>
+      <a href="#try">Try it</a>
       <a href="#clock">Around the clock</a>
+      <a href="#why">Why Headly</a>
       <a href="#reviews">Reviews</a>
-      <a href="#sign-in">Sign in</a>
+      <a href="#signup">Sign up</a>
     </nav>
+    <p class="fine">© 2026 Headly LLC. All rights reserved.</p>
   </div>
-  <p class="fine">© 2026 Headly LLC. All rights reserved.</p>
 </footer>
 
 <script>
-  // Each screen can register something to start the first time it scrolls into view.
-  var HEADLY_START = {};
-  var HEADLY_CALM = window.matchMedia('(prefers-reduced-motion: reduce)');
-</script>
-
-<script>
-  // The lockup's mark glances toward the pointer, as it glances toward the navigation in the
-  // app. Click or tap the big mark and its eyes look the other way; following the pointer
-  // pauses until the pointer leaves the mark.
-  (function () {
-    var held = null;
-    window.addEventListener('pointermove', function (event) {
-      if (event.pointerType === 'touch') return;
-      document.querySelectorAll('.lockup').forEach(function (lockup) {
-        if (lockup === held) return;
-        var box = lockup.querySelector('svg').getBoundingClientRect();
-        if (!box.width) return;
-        lockup.classList.toggle('glance-left', event.clientX < box.left + box.width / 2);
-      });
-    }, { passive: true });
-    var home = document.querySelector('#home .lockup');
-    var mark = home.querySelector('svg');
-    function look() { home.classList.toggle('glance-left'); held = home; }
-    mark.addEventListener('click', look);
-    mark.addEventListener('keydown', function (event) {
-      if (event.key !== 'Enter' && event.key !== ' ') return;
-      event.preventDefault();
-      look();
-    });
-    mark.addEventListener('pointerleave', function () { held = null; });
-    // The small marks above the titles: click, tap, Enter or Space and the eyes look the other way.
-    document.querySelectorAll('svg.mark').forEach(function (small) {
-      function flip() {
-        var left = small.classList.toggle('look-left');
-        small.setAttribute('aria-pressed', left ? 'true' : 'false');
-      }
-      small.addEventListener('click', flip);
-      small.addEventListener('keydown', function (event) {
-        if (event.key !== 'Enter' && event.key !== ' ') return;
-        event.preventDefault();
-        flip();
-      });
-    });
-  })();
-</script>
-
-<script>
-  // Headly in numbers. The figures are simulated: each starts at `start` and grows by one every
-  // `every` seconds, beginning when the screen first scrolls into view. To show real numbers,
-  // put the real totals in `start` and set `every` to 0 to stop the simulated growth.
-  var HEADLY_NUMBERS = [
-    { label: 'Roles found', start: 412, every: 0.5, hop: true },
-    { label: 'Answers drafted', start: 268, every: 1 },
-    { label: 'Applications sent', start: 143, every: 1.5 },
-    { label: 'People signed up', start: 106, every: 15 }
-  ];
-  (function () {
-    var list = document.getElementById('figures');
-    var format = new Intl.NumberFormat('en-US');
-    // The mark hops up and down in place each time a figure marked `hop` goes up.
-    var mark = document.getElementById('numbers-mark');
-    function hop() {
-      if (HEADLY_CALM.matches || !mark.animate) return;
-      mark.animate([
-        { transform: 'translateY(0)', easing: 'cubic-bezier(.2,.7,.4,1)' },
-        { transform: 'translateY(-12px)', easing: 'cubic-bezier(.6,0,.8,.3)' },
-        { transform: 'translateY(0)' }
-      ], { duration: 380 });
-    }
-    var rows = HEADLY_NUMBERS.map(function (figure) {
-      var row = document.createElement('div');
-      var term = document.createElement('dt');
-      var cell = document.createElement('dd');
-      term.textContent = figure.label;
-      cell.textContent = format.format(figure.start);
-      row.appendChild(term);
-      row.appendChild(cell);
-      list.appendChild(row);
-      return { figure: figure, cell: cell, value: figure.start };
-    });
-    HEADLY_START.numbers = function () {
-      rows.forEach(function (row) {
-        if (!row.figure.every) return;
-        setInterval(function () {
-          row.value += 1;
-          row.cell.textContent = format.format(row.value);
-          if (row.figure.hop) hop();
-        }, row.figure.every * 1000);
-      });
-    };
-  })();
-</script>
-
-<script>
-  // Around the clock. One clock that moves through these time zones in turn, staying on each
-  // for `HEADLY_HOLD` seconds. The mark circles the dial once a minute.
-  var HEADLY_HOLD = 4;
-  var HEADLY_CYCLE = [
-    { city: 'New York', zone: 'America/New_York' },
-    { city: 'London', zone: 'Europe/London' },
-    { city: 'Berlin', zone: 'Europe/Berlin' },
-    { city: 'Dubai', zone: 'Asia/Dubai' },
-    { city: 'Tokyo', zone: 'Asia/Tokyo' },
-    { city: 'Sydney', zone: 'Australia/Sydney' },
-    { city: 'San Francisco', zone: 'America/Los_Angeles' }
-  ];
-  (function () {
-    var NS = 'http://www.w3.org/2000/svg';
-    var C = 120, R = 100;
-    var ticks = document.getElementById('ticks');
-    for (var i = 0; i < 12; i++) {
-      var angle = i * Math.PI / 6, inner = i % 3 === 0 ? R - 16 : R - 12;
-      var line = document.createElementNS(NS, 'line');
-      line.setAttribute('class', i % 3 === 0 ? 'tick quarter' : 'tick');
-      line.setAttribute('x1', C + Math.sin(angle) * inner);
-      line.setAttribute('y1', C - Math.cos(angle) * inner);
-      line.setAttribute('x2', C + Math.sin(angle) * (R - 7));
-      line.setAttribute('y2', C - Math.cos(angle) * (R - 7));
-      ticks.appendChild(line);
-    }
-    var panel = document.getElementById('clock');
-    var frame = document.getElementById('clock-frame');
-    var dial = document.getElementById('dial');
-    var mark = document.getElementById('clock-mark');
-    var eyes = document.getElementById('clock-eyes');
-    var time = document.getElementById('time');
-    var city = document.getElementById('city');
-    var offset = document.getElementById('offset');
-    var clock, zone, shown = '', turn = 0;
-    function show(entry) {
-      clock = new Intl.DateTimeFormat('en-GB', { timeZone: entry.zone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
-      zone = new Intl.DateTimeFormat('en-US', { timeZone: entry.zone, timeZoneName: 'shortOffset' });
-      city.textContent = entry.city;
-      dial.setAttribute('aria-label', 'Clock for ' + entry.city);
-      shown = '';
-    }
-    show(HEADLY_CYCLE[0]);
-    // Click, tap, Enter or Space: the eyes look the other way until the next one.
-    var flipped = false, since = 0;
-    function look() { flipped = !flipped; since = performance.now(); draw(); }
-    mark.addEventListener('click', look);
-    mark.addEventListener('keydown', function (event) {
-      if (event.key !== 'Enter' && event.key !== ' ') return;
-      event.preventDefault();
-      look();
-    });
-    function draw() {
-      var now = new Date();
-      // One lap a minute, like a second hand. Under reduced motion it steps once a second.
-      var seconds = now.getSeconds() + (HEADLY_CALM.matches ? 0 : now.getMilliseconds() / 1000);
-      var a = seconds / 60 * 2 * Math.PI;
-      mark.setAttribute('transform', 'translate(' + (C + Math.sin(a) * R).toFixed(2) + ' ' + (C - Math.cos(a) * R).toFixed(2) + ')');
-      // The eyes look where the head is going: right across the top, left across the bottom.
-      // After a click they ease to the mirror image over 0.3s.
-      var glance = -19.5 + 19.5 * Math.cos(a);
-      var t = HEADLY_CALM.matches ? 1 : Math.min((performance.now() - since) / 300, 1);
-      var blend = since ? (flipped ? t : 1 - t) : 0;
-      eyes.setAttribute('transform', 'translate(' + (glance + (-39 - 2 * glance) * blend).toFixed(2) + ' 0)');
-      var text = clock.format(now);
-      if (text === shown) return;
-      shown = text;
-      time.textContent = text;
-      var parts = zone.formatToParts(now).filter(function (part) { return part.type === 'timeZoneName'; });
-      offset.textContent = parts.length ? parts[0].value.replace('-', '−') : '';
-    }
-    // The clock only redraws while its screen is on show.
-    var visible = true, pending = 0;
-    function tick() {
-      pending = 0;
-      draw();
-      if (visible && !HEADLY_CALM.matches) pending = requestAnimationFrame(tick);
-    }
-    function wake() { if (!pending) tick(); }
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) {
-        visible = entries[entries.length - 1].isIntersecting;
-        if (visible) wake();
-      }).observe(panel);
-    }
-    wake();
-    setInterval(function () { if (visible && HEADLY_CALM.matches) draw(); }, 1000);
-    // Move to the next time zone: fade out, swap, fade back in.
-    setInterval(function () {
-      turn = (turn + 1) % HEADLY_CYCLE.length;
-      if (HEADLY_CALM.matches) { show(HEADLY_CYCLE[turn]); draw(); return; }
-      frame.classList.add('changing');
-      setTimeout(function () {
-        show(HEADLY_CYCLE[turn]);
-        draw();
-        frame.classList.remove('changing');
-      }, 450);
-    }, HEADLY_HOLD * 1000);
-  })();
-</script>
-
-<script>
-  // Reviews, one at a time, each for `hold` seconds, starting when the screen first scrolls
-  // into view. Each quote is shown under the name of the person who approved it (confirmed by
-  // the Headly owner on 2026-12-04). Add `role` to an entry to show a job title after the name.
-  var HEADLY_REVIEWS = {
-    hold: 6,
-    reviews: [
-      { quote: 'I used to lose my Sundays to job boards. Now I open Headly on Monday, read what it found and say yes or no.', who: 'Adam Holets' },
-      { quote: 'The drafted answers sound like me on a good day. I change a sentence or two and approve.', who: 'Mathias Severin' },
-      { quote: 'Nothing goes out without my yes. That was the part I needed before I trusted it.', who: 'Zoe Hympendahl' },
-      { quote: 'It found two roles I would never have searched for. One of them turned into an interview.', who: 'Frieda Borgelt' },
-      { quote: 'Five minutes on the train is enough to get through a week of applications.', who: 'Michael Wehmschulte' },
-      { quote: 'I stopped keeping a spreadsheet of where I applied. Headly just knows.', who: 'Marcus Bengtsson' },
-      { quote: 'It asks me the one question it can’t answer itself, and handles the rest.', who: 'Paula Schwab' },
-      { quote: 'Applying used to take an evening. Now it takes a tap.', who: 'Jill Gray' }
-    ]
-  };
-  (function () {
-    var data = HEADLY_REVIEWS;
-    var figure = document.getElementById('review');
-    var quote = document.getElementById('quote');
-    var who = document.getElementById('who');
-    var role = document.getElementById('role');
-    var at = 0;
-    function show(index) {
-      var review = data.reviews[index];
-      quote.textContent = '“' + review.quote + '”';
-      who.textContent = review.who;
-      role.textContent = review.role ? ' · ' + review.role : '';
-    }
-    show(0);
-    HEADLY_START.reviews = function () {
-      if (data.reviews.length < 2) return;
-      setInterval(function () {
-        at = (at + 1) % data.reviews.length;
-        if (HEADLY_CALM.matches) { show(at); return; }
-        figure.classList.add('away');
-        setTimeout(function () {
-          show(at);
-          figure.classList.remove('away');
-        }, 520);
-      }, data.hold * 1000);
-    };
-  })();
-</script>
-
-<script>
-  // Email sign-up. `endpoint` is the address a sign-up is posted to: Headly's form on Formspree,
-  // which emails each sign-up to the Headly inbox. The form sends two fields, `email` and
-  // `_subject` (the subject line of that email). While `endpoint` is empty the form runs as a
-  // preview: it checks the address and shows the confirmation, stores nothing, and says so. It
-  // does the same in a viewer that blocks requests to other sites, such as the Claude preview
-  // of this page.
+(function () {
+  'use strict';
+  /* ------------------------------------------------------------------
+     Email sign-up. Same behaviour as the live page: posts `email` and
+     `_subject` to Headly's Formspree form. While `endpoint` is empty the
+     form runs as a preview and says so.
+     ------------------------------------------------------------------ */
   var HEADLY_SIGNUP = { endpoint: 'https://formspree.io/f/myejywol' };
-  (function () {
-    var slot = document.getElementById('signup-slot');
-    var form = document.getElementById('signup');
-    var input = document.getElementById('signup-email');
+  var blocked = false;
+  document.addEventListener('securitypolicyviolation', function (event) {
+    if (HEADLY_SIGNUP.endpoint && event.blockedURI && HEADLY_SIGNUP.endpoint.indexOf(event.blockedURI) === 0) blocked = true;
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-signup]'), function (slot) {
+    var form = slot.querySelector('form');
+    var input = form.querySelector('input[type="email"]');
     var button = form.querySelector('button');
-    var note = document.getElementById('signup-note');
-    var done = document.getElementById('signup-done');
-    var mark = document.getElementById('updates-mark');
-    var eyes = mark.querySelectorAll('.eyes rect');
+    var note = form.querySelector('.signup-note');
+    var done = slot.querySelector('.signup-done');
     function say(text, problem) {
-      note.textContent = text;
+      note.textContent = text || note.getAttribute('data-default') || '';
       note.classList.toggle('problem', !!problem);
     }
-    // When a sign-up goes through, the mark does what it does in the app on success: its eyes
-    // narrow into a smile (15 x 19 at y 39) and the head hops once. Under reduced motion only
-    // the eyes change.
-    var smiling = 0, frame = 0;
-    function smile(to) {
-      cancelAnimationFrame(frame);
-      var from = smiling, start = performance.now();
-      (function step(now) {
-        var t = HEADLY_CALM.matches ? 1 : Math.min(Math.max((now - start) / 220, 0), 1);
-        smiling = from + (to - from) * (1 - Math.pow(1 - t, 3));
-        eyes.forEach(function (eye) {
-          eye.setAttribute('height', (32 - 13 * smiling).toFixed(2));
-          eye.setAttribute('y', (36 + 3 * smiling).toFixed(2));
-        });
-        if (t < 1) frame = requestAnimationFrame(step);
-      })(start);
-    }
-    function celebrate() {
-      smile(1);
-      setTimeout(function () { smile(0); }, 2400);
-      if (HEADLY_CALM.matches || !mark.animate) return;
-      mark.animate([
-        { transform: 'translateY(0)', easing: 'cubic-bezier(.2,.7,.4,1)' },
-        { transform: 'translateY(-12px)', easing: 'cubic-bezier(.6,0,.8,.3)' },
-        { transform: 'translateY(0)' }
-      ], { duration: 380 });
-    }
-    // `preview` is the line shown under the confirmation when nothing was sent, or '' when the
-    // sign-up went through.
+    function celebrate() { if (window.headlyCelebrate) window.headlyCelebrate(); }
     function finish(email, preview) {
       var address = document.createElement('b');
       address.textContent = email;
       done.textContent = '';
-      done.appendChild(document.createTextNode('Thanks. We’ll be in touch at '));
+      done.appendChild(document.createTextNode('Thank you. Your launch invitation and code for 30 days free will be sent to '));
       done.appendChild(address);
       done.appendChild(document.createTextNode('.'));
       if (preview) {
@@ -938,12 +1020,6 @@
       done.focus({ preventScroll: true });
       celebrate();
     }
-    // A viewer that only previews the page can block requests to other sites. The browser reports
-    // that here, and the form then says it is a preview instead of reporting a failure.
-    var blocked = false;
-    document.addEventListener('securitypolicyviolation', function (event) {
-      if (HEADLY_SIGNUP.endpoint && event.blockedURI && HEADLY_SIGNUP.endpoint.indexOf(event.blockedURI) === 0) blocked = true;
-    });
     input.addEventListener('input', function () {
       if (!input.hasAttribute('aria-invalid')) return;
       input.removeAttribute('aria-invalid');
@@ -972,60 +1048,1176 @@
         .catch(function () {
           // The browser's report of a blocked request can arrive a moment after the request fails.
           setTimeout(function () {
-            if (blocked) {
-              say('');
-              finish(email, 'Preview only. Sign-ups are not sent from here.');
-              return;
-            }
+            if (blocked) { say(''); finish(email, 'Preview only. Sign-ups are not sent from here.'); return; }
             button.disabled = false;
-            say('That did not go through. Please try again.', true);
+            say('Your sign-up was not sent. Please try again.', true);
           }, 60);
         });
     });
-  })();
+  });
+})();
 </script>
 
 <script>
-  // Scrolling. A screen is marked as seen the first time it comes into view (which starts its
-  // counters or reviews), and the top bar follows the screen on show.
-  (function () {
-    var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
-    var links = Array.prototype.slice.call(document.querySelectorAll('.bar nav a'));
-    function seen(panel) {
-      panel.classList.add('seen');
-      if (panel.hasAttribute('data-started')) return;
-      panel.setAttribute('data-started', '');
-      if (HEADLY_START[panel.id]) HEADLY_START[panel.id]();
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------
+     Setup: reduced motion, the screenshot hook, small helpers
+     ------------------------------------------------------------------ */
+  var CALM = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var params = new URLSearchParams(location.search);
+  var SHOT = params.has('shot') ? parseInt(params.get('shot'), 10) || 0 : -1;
+  var root = document.documentElement;
+  var sections = Array.prototype.slice.call(document.querySelectorAll('[data-section]'));
+  function $(id) { return document.getElementById(id); }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  /* ------------------------------------------------------------------
+     The living mark. Every [data-mark] becomes the Headly mark with eyes
+     that can glance (look), blink, narrow into a smile, and hop.
+     Eye geometry is the logo's: two 15 x 32 pills at x 60 and 84, y 36.
+     look.x: 1 is the logo's own glance to the right, -1 the mirror image.
+     ------------------------------------------------------------------ */
+  var marks = [], markRaf = 0, markSeq = 0;
+  function Mark(host) {
+    var id = 'hm' + (++markSeq);
+    host.innerHTML =
+      '<svg viewBox="0 0 120 120" focusable="false"><defs><mask id="' + id + '" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="120">' +
+      '<rect width="120" height="120" fill="#fff"/><g><rect x="60" y="36" width="15" height="32" rx="7.5" fill="#000"/>' +
+      '<rect x="84" y="36" width="15" height="32" rx="7.5" fill="#000"/></g></mask></defs>' +
+      '<circle cx="60" cy="60" r="58" fill="currentColor" mask="url(#' + id + ')"/></svg>';
+    this.host = host;
+    this.kind = host.getAttribute('data-mark') || '';
+    this.group = host.querySelector('mask g');
+    this.eyes = host.querySelectorAll('mask g rect');
+    this.x = 1; this.y = 0; this.tx = 1; this.ty = 0;      // glance, current and target
+    this.smile = 0; this.tsmile = 0;
+    this.blink = 0; this.blinkAt = 0;
+    this.hold = false;                                      // true: ignore the pointer
+    this.nextBlink = performance.now() + 1500 + Math.random() * 4000;
+    marks.push(this);
+  }
+  Mark.prototype.look = function (x, y) { this.tx = clamp(x, -1, 1); this.ty = clamp(y || 0, -1, 1); wakeMarks(); };
+  Mark.prototype.doBlink = function () { this.blinkAt = performance.now(); wakeMarks(); };
+  Mark.prototype.grin = function (ms) {
+    var self = this; this.tsmile = 1; wakeMarks();
+    clearTimeout(this.grinTimer);
+    this.grinTimer = setTimeout(function () { self.tsmile = 0; wakeMarks(); }, ms || 1600);
+  };
+  Mark.prototype.hop = function () {
+    if (CALM.matches || !this.host.animate) return;
+    this.host.animate([
+      { transform: 'translateY(0)', easing: 'cubic-bezier(.2,.7,.4,1)' },
+      { transform: 'translateY(-14%)', easing: 'cubic-bezier(.6,0,.8,.3)' },
+      { transform: 'translateY(0)' }
+    ], { duration: 380 });
+  };
+  Mark.prototype.shake = function () {
+    if (CALM.matches || !this.host.animate) return;
+    this.host.animate([
+      { transform: 'translateX(0)' }, { transform: 'translateX(-7%)' }, { transform: 'translateX(5%)' },
+      { transform: 'translateX(-3%)' }, { transform: 'translateX(0)' }
+    ], { duration: 360, easing: 'ease-out' });
+  };
+  Mark.prototype.draw = function (now) {
+    var k = CALM.matches ? 1 : .16, moving = false;
+    this.x += (this.tx - this.x) * k; this.y += (this.ty - this.y) * k;
+    this.smile += (this.tsmile - this.smile) * (CALM.matches ? 1 : .2);
+    if (Math.abs(this.tx - this.x) + Math.abs(this.ty - this.y) + Math.abs(this.tsmile - this.smile) > .004) moving = true;
+    var b = 0;
+    if (this.blinkAt) {
+      var t = (now - this.blinkAt) / 190;
+      if (t >= 1) this.blinkAt = 0; else { b = Math.sin(Math.PI * t); moving = true; }
     }
-    function current(id) {
-      document.body.setAttribute('data-at', id);
-      links.forEach(function (link) {
-        if (link.getAttribute('href') === '#' + id) link.setAttribute('aria-current', 'true');
-        else link.removeAttribute('aria-current');
-      });
+    var h = lerp(32, 19, this.smile) * (1 - .9 * b);
+    var cy = lerp(52, 48.5, this.smile);
+    this.group.setAttribute('transform', 'translate(' + (-19.5 + 19.5 * this.x).toFixed(2) + ' ' + (5 * this.y).toFixed(2) + ')');
+    for (var i = 0; i < 2; i++) {
+      this.eyes[i].setAttribute('height', h.toFixed(2));
+      this.eyes[i].setAttribute('y', (cy - h / 2).toFixed(2));
     }
-    // The last screen is the email sign-up and the footer together: the sign-up leaves the footer its room.
-    var footer = document.querySelector('.footer');
-    function fit() {
-      document.documentElement.style.setProperty('--footer', footer.getBoundingClientRect().height + 'px');
+    return moving;
+  };
+  function wakeMarks() { if (!markRaf) markRaf = requestAnimationFrame(stepMarks); }
+  function stepMarks(now) {
+    markRaf = 0;
+    var moving = false;
+    for (var i = 0; i < marks.length; i++) if (marks[i].draw(now)) moving = true;
+    if (moving) wakeMarks();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-mark]'), function (el) { new Mark(el); });
+  function markOf(kind) { for (var i = 0; i < marks.length; i++) if (marks[i].kind === kind) return marks[i]; return null; }
+  wakeMarks();
+
+  // The eyes follow the pointer. On touch they follow the last tap, then drift back.
+  var lastPointer = 0;
+  function eyesTo(px, py) {
+    lastPointer = performance.now();
+    for (var i = 0; i < marks.length; i++) {
+      var m = marks[i];
+      if (m.hold || m.kind === 'still') continue;
+      var r = m.host.getBoundingClientRect();
+      if (!r.width || r.bottom < -200 || r.top > innerHeight + 200) continue;
+      var dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height / 2);
+      var reach = Math.max(140, r.width * 2.2);
+      m.tx = clamp(dx / reach, -1, 1); m.ty = clamp(dy / reach, -1, 1);
     }
-    fit();
-    if ('ResizeObserver' in window) new ResizeObserver(fit).observe(footer);
-    else window.addEventListener('resize', fit);
-    if (!('IntersectionObserver' in window)) {
-      panels.forEach(seen);
+    wakeMarks();
+  }
+  var eyeQueued = false, ex = 0, ey = 0;
+  window.addEventListener('pointermove', function (e) {
+    ex = e.clientX; ey = e.clientY;
+    if (eyeQueued) return;
+    eyeQueued = true;
+    requestAnimationFrame(function () { eyeQueued = false; eyesTo(ex, ey); });
+  }, { passive: true });
+  window.addEventListener('pointerdown', function (e) { eyesTo(e.clientX, e.clientY); }, { passive: true });
+  // Idle life: a blink now and then, and a glance when nobody is moving the pointer.
+  setInterval(function () {
+    if (document.hidden || SHOT >= 0) return;
+    var now = performance.now();
+    marks.forEach(function (m) {
+      if (now > m.nextBlink) { m.doBlink(); m.nextBlink = now + 2600 + Math.random() * 4200; }
+      if (!m.hold && m.kind !== 'still' && now - lastPointer > 3500 && !CALM.matches && Math.random() < .12) m.look(Math.random() < .5 ? 1 : -1, 0);
+    });
+  }, 400);
+
+  // Sign-up (in its own script above) asks every mark on show to smile and hop once, as the mark does in the app on success.
+  window.headlyCelebrate = function () { marks.forEach(function (m) { if (m.kind !== 'still') { m.grin(2400); m.hop(); } }); };
+
+  /* ------------------------------------------------------------------
+     Hero console: the stream of roles, the scores, the draft.
+     The roles are product illustration: generic titles and cities.
+     ------------------------------------------------------------------ */
+  var ROLES = [
+    ['Senior product designer', 94], ['Data analyst', 28], ['UX researcher', 84], ['Marketing manager', 33],
+    ['Design lead', 88], ['Frontend engineer', 41], ['Interaction designer', 86], ['Project manager', 47],
+    ['Brand designer', 72], ['Design systems designer', 89], ['Account executive', 14], ['Product designer', 91],
+    ['Content strategist', 52], ['Service designer', 81], ['Product manager', 63], ['Financial analyst', 9]
+  ];
+  var CITIES = ['Berlin', 'London', 'Amsterdam', 'New York', 'Munich', 'Stockholm', 'Toronto', 'Dublin', 'Zurich', 'Copenhagen', 'Vienna', 'Lisbon'];
+  var MODES = ['Hybrid', 'Remote', 'On-site', 'Hybrid'];
+  var DRAFTS = [
+    ['Why this role?', 'The responsibilities match the work I want to do next. The location and work arrangement suit me, and I would welcome a conversation.'],
+    ['What are you looking for?', 'Clear responsibilities, a team that works closely together, and room to keep learning. This role offers all three.'],
+    ['When could you start?', 'I can confirm a start date once we have spoken. I am available for a first conversation at short notice.']
+  ];
+  var ROW_H = 58, SLOTS = 6;
+  var stream = $('stream'), rows = [], roleAt = 0, cityAt = 0;
+  var pipe = $('pipe').children;
+  var draft = { role: null, text: '', n: 0, q: 0, state: 'idle', until: 0 };
+  var ready = 12;
+
+  function nextRole() {
+    var r = ROLES[roleAt % ROLES.length];
+    var role = { title: r[0], score: r[1], city: CITIES[cityAt % CITIES.length], mode: MODES[(roleAt + cityAt) % MODES.length] };
+    roleAt += 1; cityAt += 5;
+    return role;
+  }
+  function placeRows() {
+    rows.forEach(function (row, i) {
+      row.el.style.transform = 'translateY(' + (i * ROW_H) + 'px)';
+      row.el.style.opacity = i >= SLOTS - 1 ? '0' : '1';
+    });
+  }
+  function settle(row) {
+    row.done = true;
+    row.num.textContent = row.role.score;
+    row.el.classList.remove('scan');
+    row.el.classList.add(row.role.score >= 80 ? 'match' : 'pass');
+    row.bar.style.transform = 'scaleX(' + (row.role.score / 100) + ')';
+  }
+  function addRow(role, instant) {
+    var el = document.createElement('div');
+    el.className = 'row scan';
+    el.innerHTML = '<span class="dot"></span><div><b></b><small></small></div><div class="score"><em style="font-style:normal">--</em><span> / 100</span><i><u></u></i></div>';
+    el.querySelector('b').textContent = role.title;
+    el.querySelector('small').textContent = role.city + ' · ' + role.mode;
+    var row = { el: el, role: role, num: el.querySelector('em'), bar: el.querySelector('u'), born: performance.now(), done: false };
+    el.style.transform = 'translateY(' + (-ROW_H) + 'px)';
+    el.style.opacity = '0';
+    stream.insertBefore(el, stream.firstChild);
+    rows.unshift(row);
+    if (rows.length > SLOTS) { var old = rows.pop(); stream.removeChild(old.el); }
+    if (instant) { settle(row); placeRows(); }
+    else { el.getBoundingClientRect(); placeRows(); }
+    return row;
+  }
+  function setPipe(i, on) { pipe[i].classList.toggle('on', on); }
+  function setReady() {
+    $('ready').textContent = ready;
+    $('ready-ring').setAttribute('stroke-dashoffset', (62.83 * (1 - ready / 30)).toFixed(2));
+  }
+  function startDraft(role, at) {
+    var d = DRAFTS[draft.q % DRAFTS.length];
+    draft.role = role; draft.text = d[1]; draft.n = at || 0; draft.state = 'typing';
+    $('draft-role').textContent = role.title;
+    $('draft-place').textContent = role.city + ' · ' + role.mode;
+    $('draft-q').textContent = d[0];
+    $('draft-n').textContent = 'Answer ' + (draft.q % 3 + 1) + ' of 3';
+    $('draft-a').textContent = draft.text.slice(0, draft.n);
+    var s = $('draft-state'); s.textContent = 'Drafting'; s.classList.remove('on');
+    setPipe(2, true); setPipe(3, false);
+    draft.q += 1;
+  }
+  function finishDraft(now) {
+    draft.state = 'waiting'; draft.until = now + 3200;
+    $('draft-a').textContent = draft.text;
+    var s = $('draft-state'); s.textContent = 'Waiting for your approval'; s.classList.add('on');
+    setPipe(3, true);
+    if (draft.q % 3 === 0) { ready = ready >= 30 ? 1 : ready + 1; setReady(); }
+  }
+  // First paint: the console is already at work.
+  (function seed() {
+    for (var i = 0; i < 5; i++) addRow(nextRole(), true);
+    startDraft(rows[2].role, CALM.matches ? 999 : 58);
+    setPipe(1, true);
+    setReady();
+    if (CALM.matches) finishDraft(0);
+  })();
+  var lastScan = 0, lastType = 0, lastClock = '';
+  function consoleTick(now) {
+    // The clock in the console header is the visitor's own time.
+    var d = new Date(), t = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+    if (t !== lastClock) { lastClock = t; $('now').textContent = t; }
+    if (CALM.matches) return;
+    if (!lastScan) lastScan = now;
+    if (now - lastScan > 1700) {
+      lastScan = now;
+      addRow(nextRole(), false);
+    }
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      if (row.done) continue;
+      var age = now - row.born;
+      if (age > 850) {
+        settle(row);
+        if (row.role.score >= 80) {
+          setPipe(1, true);
+          if (draft.state === 'idle') startDraft(row.role, 0);
+        }
+      } else if (age > 120) row.num.textContent = pad(Math.floor(Math.random() * 100));
+    }
+    if (draft.state === 'typing' && now - lastType > 26) {
+      lastType = now;
+      draft.n += 1;
+      $('draft-a').textContent = draft.text.slice(0, draft.n);
+      if (draft.n >= draft.text.length) finishDraft(now);
+    } else if (draft.state === 'waiting' && now > draft.until) {
+      draft.state = 'idle'; setPipe(2, false); setPipe(3, false);
+      // Pick up the newest settled match straight away if there is one.
+      for (var j = 0; j < rows.length; j++) if (rows[j].done && rows[j].role.score >= 80 && rows[j].role !== draft.role) { startDraft(rows[j].role, 0); break; }
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     Hero dial (Canvas 2D): 60 ticks, 12 long, a second hand on real time,
+     and roles drifting in from the rim. Also drives the console's tilt.
+     ------------------------------------------------------------------ */
+  var hero = $('hero'), dial = $('dial'), ctx = dial.getContext('2d'), con = $('console');
+  var W = 0, H = 0, DPR = 1, cx = 0, cy = 0, R = 0, heroOn = true, heroRaf = 0, t0 = performance.now();
+  var ptr = { x: 0, y: 0, tx: 0, ty: 0, gx: 30, gy: 0 };
+  var blips = [], lastBlip = 0;
+  function sizeDial() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    var r = hero.getBoundingClientRect();
+    W = r.width; H = r.height;
+    dial.width = Math.round(W * DPR); dial.height = Math.round(H * DPR);
+    var c = con.parentNode.getBoundingClientRect();
+    cx = c.left - r.left + c.width / 2; cy = c.top - r.top + c.height / 2;
+    R = clamp(Math.max(c.width, c.height) * .78, 250, 640);
+  }
+  function conicOK() { return typeof ctx.createConicGradient === 'function'; }
+  function drawDial(now) {
+    var s = DPR;
+    ctx.setTransform(s, 0, 0, s, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    var ox = cx + ptr.x * -14, oy = cy + ptr.y * -10 + (window.pageYOffset || 0) * .22;   // the dial lags behind the scroll
+    var d = new Date();
+    var sec = CALM.matches ? d.getSeconds() : d.getSeconds() + d.getMilliseconds() / 1000;
+    var a = sec / 60 * Math.PI * 2;                       // angle of the second hand, 0 at twelve
+    var intro = CALM.matches || SHOT >= 0 ? 1 : clamp((now - t0) / 1300, 0, 1);
+    intro = 1 - Math.pow(1 - intro, 3);
+
+    // Light behind the glass
+    var g = ctx.createRadialGradient(ox, oy, 0, ox, oy, R * 1.15);
+    g.addColorStop(0, 'rgba(255,255,255,.085)'); g.addColorStop(.55, 'rgba(255,255,255,.025)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    // Sweep trailing the hand
+    if (conicOK()) {
+      var cg = ctx.createConicGradient(a - Math.PI / 2, ox, oy);
+      cg.addColorStop(0, 'rgba(255,255,255,0)'); cg.addColorStop(.72, 'rgba(255,255,255,0)'); cg.addColorStop(1, 'rgba(255,255,255,' + (.06 * intro) + ')');
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.arc(ox, oy, R, 0, Math.PI * 2); ctx.arc(ox, oy, R * .3, 0, Math.PI * 2, true); ctx.fill('evenodd');
+    }
+    // Orbits
+    ctx.lineWidth = 1;
+    [.3, .52, .76].forEach(function (f, i) {
+      ctx.strokeStyle = 'rgba(255,255,255,' + (.05 + i * .012) + ')';
+      ctx.beginPath(); ctx.arc(ox, oy, R * f, 0, Math.PI * 2); ctx.stroke();
+    });
+    // Fine outer ring: 240 marks, turning very slowly
+    var spin = CALM.matches ? 0 : now * .00002;
+    ctx.strokeStyle = 'rgba(255,255,255,.10)';
+    ctx.beginPath();
+    for (var m = 0; m < 240; m++) {
+      var am = m / 240 * Math.PI * 2 + spin, r1 = R * 1.16, r2 = r1 + (m % 4 === 0 ? 7 : 3);
+      ctx.moveTo(ox + Math.sin(am) * r1, oy - Math.cos(am) * r1); ctx.lineTo(ox + Math.sin(am) * r2, oy - Math.cos(am) * r2);
+    }
+    ctx.stroke();
+    // The dial: 60 ticks, 12 long. Ticks just behind the hand glow and fade.
+    var shown = Math.ceil(intro * 60);
+    for (var i = 0; i < shown; i++) {
+      var long = i % 5 === 0, ai = i / 60 * Math.PI * 2;
+      var behind = ((sec - i) % 60 + 60) % 60;
+      var glow = Math.exp(-behind * .32);
+      ctx.strokeStyle = 'rgba(255,255,255,' + Math.min(1, (long ? .34 : .16) + glow * .8).toFixed(3) + ')';
+      ctx.lineWidth = long ? 1.6 : 1;
+      var ra = R - (long ? 24 : 11) - glow * 5;
+      ctx.beginPath(); ctx.moveTo(ox + Math.sin(ai) * ra, oy - Math.cos(ai) * ra); ctx.lineTo(ox + Math.sin(ai) * R, oy - Math.cos(ai) * R); ctx.stroke();
+    }
+    // Minute numerals
+    ctx.font = '10px ui-monospace, "SF Mono", Menlo, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(255,255,255,' + (.3 * intro) + ')';
+    for (var n = 0; n < 12; n++) {
+      var an = n / 12 * Math.PI * 2;
+      ctx.fillText(pad(n * 5), ox + Math.sin(an) * (R + 20), oy - Math.cos(an) * (R + 20));
+    }
+    // The hand
+    ctx.strokeStyle = 'rgba(255,255,255,' + (.55 * intro) + ')'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(ox + Math.sin(a) * R * .3, oy - Math.cos(a) * R * .3); ctx.lineTo(ox + Math.sin(a) * (R + 9), oy - Math.cos(a) * (R + 9)); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ox + Math.sin(a) * R, oy - Math.cos(a) * R, 2.6, 0, Math.PI * 2); ctx.fill();
+
+    // Roles drifting in from the rim toward Headly
+    if (!CALM.matches && now - lastBlip > 260 && blips.length < 46) {
+      lastBlip = now;
+      blips.push({ a: Math.random() * Math.PI * 2, r: 1.2 + Math.random() * .12, v: .05 + Math.random() * .07, w: (Math.random() - .5) * .16, size: Math.random() < .2 ? 2.2 : 1.3 });
+    }
+    for (var b = blips.length - 1; b >= 0; b--) {
+      var p = blips[b];
+      p.r -= p.v * .016; p.a += p.w * .016;
+      if (p.r < .3) { blips.splice(b, 1); continue; }
+      var da = Math.abs(((p.a - a) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI);
+      var near = Math.exp(-da * da * 30);                  // brightens as the hand passes
+      var fade = clamp((p.r - .3) / .22, 0, 1) * clamp((1.32 - p.r) / .12, 0, 1);
+      var px = ox + Math.sin(p.a) * R * p.r, py = oy - Math.cos(p.a) * R * p.r;
+      ctx.fillStyle = 'rgba(255,255,255,' + ((.22 + near * .75) * fade).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(px, py, p.size + near * 1.6, 0, Math.PI * 2); ctx.fill();
+      if (near > .25) {
+        ctx.strokeStyle = 'rgba(255,255,255,' + (near * .5 * fade).toFixed(3) + ')';
+        ctx.beginPath(); ctx.arc(px, py, 6 + (1 - near) * 10, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+  }
+  // Seed some roles on the dial so the first frame is already full.
+  for (var sb = 0; sb < 34; sb++) blips.push({ a: Math.random() * Math.PI * 2, r: .34 + Math.random() * .95, v: .05 + Math.random() * .07, w: (Math.random() - .5) * .16, size: Math.random() < .2 ? 2.2 : 1.3 });
+
+  var tiltOK = window.matchMedia('(min-width: 1021px)');
+  function heroFrame(now) {
+    heroRaf = 0;
+    ptr.x += (ptr.tx - ptr.x) * .07; ptr.y += (ptr.ty - ptr.y) * .07;
+    drawDial(now);
+    consoleTick(now);
+    if (!CALM.matches) {
+      if (tiltOK.matches) {
+        var breathe = Math.sin(now / 2600) * .6;
+        con.style.setProperty('--ry', (-9 + ptr.x * 9 + breathe).toFixed(2) + 'deg');
+        con.style.setProperty('--rx', (4 - ptr.y * 6).toFixed(2) + 'deg');
+      } else {
+        con.style.removeProperty('--ry'); con.style.removeProperty('--rx');
+      }
+      con.style.setProperty('--gx', (50 + ptr.x * 50).toFixed(1) + '%');
+      con.style.setProperty('--gy', (40 + ptr.y * 60).toFixed(1) + '%');
+    }
+    if (heroOn && !document.hidden && !CALM.matches) heroRaf = requestAnimationFrame(heroFrame);
+  }
+  function wakeHero() { if (!heroRaf) heroRaf = requestAnimationFrame(heroFrame); }
+  window.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'touch') return;
+    ptr.tx = e.clientX / innerWidth * 2 - 1; ptr.ty = e.clientY / innerHeight * 2 - 1;
+  }, { passive: true });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) wakeHero(); });
+  // Under reduced motion the dial and the console clock step once a second.
+  setInterval(function () { if (CALM.matches && heroOn) wakeHero(); }, 1000);
+
+  /* ------------------------------------------------------------------
+     Try it: the swipe stack. Drag, touch, arrow keys or the two buttons.
+     The mark above the stack watches the card and reacts to each decision.
+     ------------------------------------------------------------------ */
+  var DECK = [
+    { title: 'Senior product designer', place: 'Berlin · Hybrid · Full-time', fit: 94, checks: [['Experience', 'Fits'], ['Location', 'Fits'], ['Work mode', 'Fits']], draft: 'Clear, accessible product design is what I want to do. A hybrid role in Berlin suits me.' },
+    { title: 'UX researcher', place: 'Amsterdam · Remote · Full-time', fit: 84, checks: [['Experience', 'Fits'], ['Location', 'Remote'], ['Work mode', 'Fits']], draft: 'This role makes research part of every product decision, and a remote position suits me well.' },
+    { title: 'Design lead', place: 'London · Hybrid · Full-time', fit: 88, checks: [['Experience', 'Fits'], ['Location', 'Partly fits', 1], ['Work mode', 'Fits']], draft: 'Leading a team and staying close to the design work is the balance I am looking for.' },
+    { title: 'Interaction designer', place: 'Munich · On-site · Full-time', fit: 81, checks: [['Experience', 'Fits'], ['Location', 'Fits'], ['Work mode', 'Partly fits', 1]], draft: 'Interaction detail and prototyping are where my interest lies. I am open to an on-site arrangement.' },
+    { title: 'Design systems designer', place: 'Stockholm · Remote · Full-time', fit: 89, checks: [['Experience', 'Fits'], ['Location', 'Remote'], ['Work mode', 'Fits']], draft: 'A design system that several product teams rely on is work I would be glad to take on.' }
+  ];
+  var stack = $('stack'), watcher = $('watcher'), demoMark = markOf('demo');
+  var cards = [], top = 0, nYes = 0, nNo = 0, swipes = 0, wasSpent = false;
+  var BRIEFCASE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/></svg>';
+  DECK.forEach(function (role) {
+    var el = document.createElement('article');
+    el.className = 'card';
+    el.innerHTML =
+      '<span class="stamp yes" aria-hidden="true">Apply</span><span class="stamp no" aria-hidden="true">Not interested</span>' +
+      '<div class="card-top"><span class="glyph">' + BRIEFCASE + '</span><div><h3></h3><p class="place"></p></div></div><hr>' +
+      '<div class="fit-line"><span>Preference fit</span><b>' + role.fit + ' / 100</b></div>' +
+      '<div class="fit-bar"><i style="width:' + role.fit + '%"></i></div><hr>' +
+      '<ul class="checks">' + role.checks.map(function (c) { return '<li' + (c[2] ? ' class="near"' : '') + '>' + c[0] + '<span>' + c[1] + '</span></li>'; }).join('') + '</ul><hr>' +
+      '<p class="draft-peek"><b>Draft ready</b></p>';
+    el.querySelector('h3').textContent = role.title;
+    el.querySelector('.place').textContent = role.place;
+    el.querySelector('.draft-peek').appendChild(document.createTextNode(role.draft));
+    stack.insertBefore(el, stack.firstChild);
+    cards.push({ el: el, role: role });
+  });
+  function layout() {
+    cards.forEach(function (c, i) {
+      var pos = i - top;
+      if (c.el.getAttribute('data-pos') === 'out') return;
+      c.el.setAttribute('data-pos', pos < 0 ? 'gone' : Math.min(pos, 3));
+      if (pos === 0) c.el.removeAttribute('aria-hidden'); else c.el.setAttribute('aria-hidden', 'true');
+    });
+    var spent = top >= cards.length;
+    var within = stack.parentNode.contains(document.activeElement);
+    stack.classList.toggle('spent', spent);
+    $('btn-yes').disabled = spent; $('btn-no').disabled = spent;
+    stack.style.setProperty('--drag', 0);
+    // When the last card is decided, the focus moves to "Start again" instead of being lost.
+    if (spent && !wasSpent && within) $('again').focus({ preventScroll: true });
+    wasSpent = spent;
+  }
+  function current() { return top < cards.length ? cards[top] : null; }
+  // On narrow phones a long title takes two lines; the draft then shows fewer whole lines instead of half of one.
+  function fitDrafts() {
+    cards.forEach(function (c) {
+      var p = c.el.querySelector('.draft-peek');
+      var room = c.el.clientHeight - 22 - p.offsetTop;
+      if (room > 0) p.style.webkitLineClamp = clamp(1 + Math.floor((room - 24) / 20), 2, 4);
+    });
+  }
+  function decide(dir, fromX, fromY) {
+    var c = current();
+    if (!c) return;
+    var el = c.el, yes = dir > 0;
+    el.setAttribute('data-pos', 'out');
+    el.style.setProperty(yes ? '--yes' : '--no', 1);
+    stack.classList.remove('dragging');
+    var quick = CALM.matches || SHOT >= 0;
+    el.style.transition = quick ? 'opacity .2s' : 'transform .55s cubic-bezier(.3,.6,.25,1), opacity .5s ease-in .05s';
+    el.getBoundingClientRect();
+    el.style.transform = quick ? 'none' : 'translate(' + (dir * (Math.min(innerWidth, 1100) * .55 + 260)) + 'px,' + ((fromY || 0) + 30) + 'px) rotate(' + (dir * 22) + 'deg)';
+    el.style.opacity = '0';
+    top += 1; swipes += 1;
+    if (yes) nYes += 1; else nNo += 1;
+    $('n-yes').textContent = nYes; $('n-no').textContent = nNo;
+    $('said').textContent = (yes ? 'Applied: ' : 'Not interested: ') + c.role.title + '. ' + (current() ? 'Next: ' + current().role.title + ', preference fit ' + current().role.fit + ' of 100.' : 'You have reviewed every role.');
+    // The mark reacts: a smile, a hop and the receipt ring for a yes; a glance away and a blink for a no.
+    if (demoMark) {
+      demoMark.hold = true;
+      if (yes) {
+        demoMark.look(.2, 0); demoMark.grin(1500); demoMark.hop();
+        watcher.classList.remove('yes'); watcher.getBoundingClientRect(); watcher.classList.add('yes');
+      } else {
+        demoMark.look(-1, .1); demoMark.shake();
+        setTimeout(function () { demoMark.doBlink(); }, 260);
+      }
+      clearTimeout(demoMark.release);
+      demoMark.release = setTimeout(function () { demoMark.hold = false; demoMark.look(0, .6); }, 1100);
+    }
+    layout();
+    // The card leaves on its own: it is put away when its fade has finished.
+    var turn = el.leaving = (el.leaving || 0) + 1;
+    function away(e) {
+      if (e && (e.target !== el || e.propertyName !== 'opacity')) return;
+      el.removeEventListener('transitionend', away);
+      if (el.leaving !== turn || el.getAttribute('data-pos') !== 'out') return;
+      el.setAttribute('data-pos', 'gone');
+      el.style.cssText = '';
+    }
+    if (!quick) el.addEventListener('transitionend', away);
+    setTimeout(away, quick ? 0 : 700);
+    if (swipes >= 3) $('invite').classList.add('show');
+  }
+  // Dragging
+  var drag = null;
+  stack.addEventListener('pointerdown', function (e) {
+    var c = current();
+    if (!c || e.button > 0 || !c.el.contains(e.target)) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, t: performance.now(), vx: 0, lx: e.clientX, el: c.el, moved: false };
+    if (demoMark) demoMark.hold = true;
+  });
+  stack.addEventListener('pointermove', function (e) {
+    var c = current();
+    if (!drag) {
+      // Hover: the top card tilts toward the pointer and its sheen follows.
+      if (c && e.pointerType !== 'touch' && !CALM.matches) {
+        var r = c.el.getBoundingClientRect();
+        var hx = (e.clientX - r.left) / r.width, hy = (e.clientY - r.top) / r.height;
+        c.el.style.setProperty('--ty', ((hx - .5) * 7).toFixed(2) + 'deg');
+        c.el.style.setProperty('--tx', ((.5 - hy) * 6).toFixed(2) + 'deg');
+        c.el.style.setProperty('--sx', (hx * 100).toFixed(1) + '%');
+        c.el.style.setProperty('--sy', (hy * 100).toFixed(1) + '%');
+      }
       return;
     }
-    // Seen: the top of the screen has come up past the lower third of the window.
-    var arrivals = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) { if (entry.isIntersecting) seen(entry.target); });
-    }, { rootMargin: '0px 0px -30% 0px' });
-    // On show: the screen covers the middle of the window.
-    var middle = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) { if (entry.isIntersecting) current(entry.target.id); });
-    }, { rootMargin: '-50% 0px -50% 0px' });
-    panels.forEach(function (panel) { arrivals.observe(panel); middle.observe(panel); });
+    if (e.pointerId !== drag.id) return;
+    if (e.pointerType === 'mouse' && e.buttons === 0) { drop(e, true); return; }
+    drag.dx = e.clientX - drag.x; drag.dy = e.clientY - drag.y;
+    if (!drag.moved) {
+      if (Math.abs(drag.dx) < 6) return;
+      drag.moved = true;
+      stack.classList.add('dragging');
+      try { stack.setPointerCapture(drag.id); } catch (err) {}
+    }
+    var now = performance.now();
+    drag.vx = (e.clientX - drag.lx) / Math.max(1, now - drag.t); drag.lx = e.clientX; drag.t = now;
+    var k = clamp(Math.abs(drag.dx) / 120, 0, 1);
+    drag.el.style.transform = 'translate(' + drag.dx + 'px,' + (drag.dy * .35) + 'px) rotate(' + (drag.dx * .055) + 'deg)';
+    drag.el.style.setProperty('--yes', drag.dx > 0 ? k : 0);
+    drag.el.style.setProperty('--no', drag.dx < 0 ? k : 0);
+    stack.style.setProperty('--drag', k.toFixed(3));
+    if (demoMark) demoMark.look(clamp(drag.dx / 110, -1, 1), .7);
+  });
+  function drop(e, cancelled) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    var d = drag; drag = null;
+    stack.classList.remove('dragging');
+    if (!cancelled && d.moved && (Math.abs(d.dx) > 105 || (Math.abs(d.vx) > .55 && d.vx * d.dx > 0 && Math.abs(d.dx) > 30))) {
+      decide(d.dx > 0 ? 1 : -1, d.dx, d.dy * .35);
+      return;
+    }
+    d.el.style.transform = ''; d.el.style.setProperty('--yes', 0); d.el.style.setProperty('--no', 0);
+    stack.style.setProperty('--drag', 0);
+    if (demoMark) { demoMark.hold = false; demoMark.look(0, .6); }
+  }
+  window.addEventListener('pointerup', function (e) { drop(e, false); });
+  window.addEventListener('pointercancel', function (e) { drop(e, true); });
+  stack.addEventListener('lostpointercapture', function (e) { if (e.target === stack) drop(e, true); });   /* a touch first releases its hold on the card itself; that one is not the end of the drag */
+  stack.addEventListener('pointerleave', function () {
+    var c = current();
+    if (c && !drag) { c.el.style.setProperty('--tx', '0deg'); c.el.style.setProperty('--ty', '0deg'); }
+  });
+  // Keys and buttons
+  stack.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { e.preventDefault(); decide(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); decide(-1); }
+  });
+  $('btn-yes').addEventListener('click', function () { decide(1); });
+  $('btn-no').addEventListener('click', function () { decide(-1); });
+  $('again').addEventListener('click', function () {
+    top = 0; nYes = 0; nNo = 0;
+    $('n-yes').textContent = '0'; $('n-no').textContent = '0';
+    cards.forEach(function (c) { c.el.style.cssText = ''; c.el.setAttribute('data-pos', 'gone'); });
+    stack.getBoundingClientRect();
+    layout();
+    $('said').textContent = 'Five roles are waiting. First: ' + cards[0].role.title + ', preference fit ' + cards[0].role.fit + ' of 100.';
+    stack.focus({ preventScroll: true });
+  });
+  layout();
+  fitDrafts();
+
+  /* ------------------------------------------------------------------
+     Around the clock: one day with Headly on a 24-hour dial (Canvas 2D).
+     The hand is the time of day. Fine dots are roles in view; the ones that
+     fit are ringed, gathered on the shortlist around the mark, approved,
+     and sent to the rim. Three presentations (see the stylesheet):
+       pinned   wide screens: the scroll through the section moves the hand
+       stepper  phones: the two arrows, a sideways swipe or the moments below
+       list     reduced motion: every moment written out, the dial cut to one
+     ?shot=3&t=7.1 (or t=07:05) shows a given time of day.
+     ------------------------------------------------------------------ */
+  var TAU = Math.PI * 2, dayOn = false;
+  function smooth(a, b, v) { var t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+  var DAY = (function () {
+    var sec = $('clock'), stage = $('day-stage'), faceEl = $('day-face'), canvas = $('day-canvas'), c2 = canvas.getContext('2d');
+    var scenes = Array.prototype.slice.call(sec.querySelectorAll('.day-scene'));
+    var readout = $('day-readout'), readTime = $('day-time'), readStatus = $('day-status');
+    var fill = $('day-fill'), railButtons = Array.prototype.slice.call(sec.querySelectorAll('.day-rail button'));
+    var cue = $('day-cue'), told = $('day-said'), mark = markOf('day');
+    var WIDE = window.matchMedia('(min-width: 901px) and (min-height: 620px)');
+    var FINE = window.matchMedia('(hover: hover) and (pointer: fine)');
+    var STICKY = !window.CSS || !CSS.supports || CSS.supports('position', 'sticky');
+
+    // The hour each moment stands for. After the last one the hand runs on to midnight.
+    var HOURS = [0, 2.5, 7, 7.5, 9, 12.5, 21], LAST = HOURS.length - 1, END = LAST + .5;
+    function timeAt(s) {
+      if (s >= LAST) return lerp(HOURS[LAST], 24, smooth(0, 1, (s - LAST) / (END - LAST)));
+      var i = Math.floor(s), f = s - i;
+      return lerp(HOURS[i], HOURS[i + 1], lerp(f, smooth(0, 1, f), .7));   // linger on each moment, move quicker between
+    }
+    function scrollFor(t) {                                                // the inverse of timeAt, by bisection
+      var lo = 0, hi = END;
+      for (var n = 0; n < 24; n++) { var mid = (lo + hi) / 2; if (timeAt(mid) < t) lo = mid; else hi = mid; }
+      return (lo + hi) / 2;
+    }
+    function statusAt(t) {
+      if (t < 4.5) return 'Searching';
+      if (t < 5.8) return 'Checking each role';
+      if (t < 6.9) return 'Drafting your applications';
+      if (t < 7.2) return 'Ready for your review';
+      if (t < 8.3) return 'Waiting for your approval';
+      if (t < 10.4) return 'Sending approved applications';
+      if (t < 12.2) return 'Searching';
+      if (t < 13) return 'Waiting for your approval';
+      if (t < 14.6) return 'Sending approved applications';
+      return 'Searching';
+    }
+    function still() { return CALM.matches || SHOT >= 0; }
+
+    // ---- Which presentation, and how large the dial is ----------------------------------
+    var G = { half: 0, R: 0, dpr: 1 }, mode = '', sStep = 0, sNow = 0, tNow = 0, started = false, raf = 0;
+    var lastKey = '', lastMinute = '', lastStatus = '', lastScene = -1;
+    function scrollPos() {
+      var rect = sec.getBoundingClientRect(), span = rect.height - stage.offsetHeight;
+      return span > 0 ? clamp(-rect.top / span, 0, 1) * END : 0;
+    }
+    function scrolled() { return mode === 'pinned' && SHOT < 0; }
+    function setMode() {
+      var m = CALM.matches ? 'list' : WIDE.matches && STICKY ? 'pinned' : 'stepper';
+      if (m === mode) return;
+      // Leaving the pinned day: the page has already been laid out at its new size, so take the place in the day from the last frame, not from the scroll position.
+      var inside = scrolled() && started && sNow > 0 && sNow < END;
+      if (scrolled()) sStep = clamp(Math.round(started ? sNow : scrollPos()), 0, LAST);
+      if (m === 'list' && SHOT < 0 && sStep === 0) sStep = 2;               // the list opens on the morning shortlist
+      if (m === 'list') sStep = Math.round(sStep);
+      mode = m;
+      sec.classList.toggle('is-flow', m !== 'list');
+      sec.classList.toggle('is-pinned', m === 'pinned');
+      sec.classList.toggle('is-stepper', m === 'stepper');
+      sec.classList.toggle('is-list', m === 'list');
+      scenes.forEach(function (el) { el.style.opacity = ''; el.style.transform = ''; });
+      readout.style.opacity = ''; readout.style.visibility = '';
+      lastScene = -1; started = false;
+      // The section is much shorter now. Keep it on screen, so a turned tablet or a narrowed window does not land further down the page.
+      if (inside) window.scrollTo({ top: window.pageYOffset + sec.getBoundingClientRect().top, behavior: 'instant' });
+    }
+    function layout() {
+      setMode();
+      var w = faceEl.clientWidth;
+      if (!w) return;
+      G.half = w / 2; G.R = G.half / 1.2;
+      G.dpr = Math.min(window.devicePixelRatio || 1, 2, 2200 / w);
+      var px = Math.round(w * G.dpr);
+      if (canvas.width !== px) { canvas.width = canvas.height = px; }
+      lastKey = '';
+    }
+
+    // ---- The roles on the dial -------------------------------------------------------------
+    // A fixed pseudo-random field, so the dial looks the same on every visit.
+    var seed = 20270101;
+    function rnd() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+    var field = [];
+    for (var i = 0; i < 170; i++) field.push({ a: rnd() * TAU, r: .42 + .45 * Math.sqrt(rnd()), size: .7 + rnd() * 1.1, ph: rnd() * TAU });
+    // Thirty roles fit: 18 found overnight and reviewed in the morning, 12 found by midday.
+    // Each has a place on the shortlist ring and, once approved and sent, a place outside the dial.
+    var picks = [];
+    function pick(n, h0, h1, plan) {
+      for (var k = 0; k < n; k++) {
+        var slot = picks.length;
+        picks.push({
+          a: (h0 + (h1 - h0) * (k + rnd() * .8) / n) / 24 * TAU, r: .46 + .4 * rnd(), slot: slot / 30 * TAU,
+          ring: plan.ring + k * plan.ringStep, move: plan.move + k * plan.moveStep, yes: plan.yes + k * plan.yesStep, send: plan.send + k * plan.sendStep
+        });
+      }
+    }
+    pick(18, .5, 4.5, { ring: 4.5, ringStep: .035, move: 5.75, moveStep: .02, yes: 7.22, yesStep: .045, send: 8.3, sendStep: .06 });
+    pick(12, 7.3, 11.4, { ring: 11.2, ringStep: .03, move: 11.55, moveStep: .02, yes: 12.32, yesStep: .045, send: 13.0, sendStep: .09 });
+
+    // ---- Drawing ----------------------------------------------------------------------------
+    var INNER = .33, OUTER = 1.11, mouse = { x: -9999, y: -9999, at: -1e9 };
+    function draw(t, beam, clock, box) {
+      var R = G.R, c = G.half, d = G.dpr, hand = t / 24 * TAU, k, a, x, y, al, g;
+      c2.setTransform(d, 0, 0, d, 0, 0);
+      c2.clearRect(0, 0, c * 2, c * 2);
+      function px(ang, rad) { return c + Math.sin(ang) * rad; }
+      function py(ang, rad) { return c - Math.cos(ang) * rad; }
+      function behind(ang) { var v = (beam - ang) % TAU; return v < 0 ? v + TAU : v; }   // how far the beam is past an angle
+      function white(alpha) { return 'rgba(255,255,255,' + (alpha < 0 ? 0 : alpha > 1 ? 1 : alpha).toFixed(3) + ')'; }
+
+      // The beam: a wedge of light trailing the hand.
+      c2.save(); c2.beginPath(); c2.arc(c, c, R, 0, TAU); c2.clip();
+      var N = 44, step = 1.25 / N;
+      for (k = 0; k < N; k++) {
+        c2.fillStyle = white(.17 * Math.pow(1 - k / N, 2.2));
+        c2.beginPath(); c2.moveTo(c, c);
+        c2.arc(c, c, R, beam - (k + 1) * step - Math.PI / 2 - .002, beam - k * step - Math.PI / 2);
+        c2.closePath(); c2.fill();
+      }
+      g = c2.createRadialGradient(px(beam, R * .72), py(beam, R * .72), 0, px(beam, R * .72), py(beam, R * .72), R * .55);
+      g.addColorStop(0, white(.09)); g.addColorStop(1, white(0));
+      c2.fillStyle = g; c2.fillRect(0, 0, c * 2, c * 2);
+      c2.restore();
+
+      // Rings.
+      c2.lineWidth = 1;
+      c2.strokeStyle = white(.07); c2.beginPath(); c2.arc(c, c, R * .875, 0, TAU); c2.stroke();
+      c2.beginPath(); c2.arc(c, c, R * .6, 0, TAU); c2.stroke();
+      c2.strokeStyle = white(.05); c2.beginPath(); c2.arc(c, c, R * OUTER, 0, TAU); c2.stroke();
+      c2.setLineDash([1.5, 5]); c2.strokeStyle = white(.2);
+      c2.beginPath(); c2.arc(c, c, R * INNER, 0, TAU); c2.stroke(); c2.setLineDash([]);
+      // A slow ripple from the centre: Headly listening.
+      if (!still()) {
+        var rp = (clock * .16) % 1;
+        c2.strokeStyle = white(.1 * (1 - rp)); c2.beginPath(); c2.arc(c, c, R * (.2 + .8 * rp), 0, TAU); c2.stroke();
+      }
+      // The part of the day that has passed, drawn on the rim.
+      if (t > .01) {
+        c2.lineWidth = 2; c2.strokeStyle = white(.95); c2.lineCap = 'round';
+        c2.beginPath(); c2.arc(c, c, R, -Math.PI / 2, hand - Math.PI / 2); c2.stroke(); c2.lineCap = 'butt';
+      }
+      // Sixty ticks, twelve long. They brighten where the beam has just been.
+      c2.lineCap = 'round';
+      for (k = 0; k < 60; k++) {
+        a = k / 60 * TAU; var long = k % 5 === 0, lit = Math.exp(-behind(a) * 2.2);
+        c2.strokeStyle = white((long ? .5 : .24) + lit * .6);
+        c2.lineWidth = long ? 1.6 : 1;
+        c2.beginPath(); c2.moveTo(px(a, R * (long ? .905 : .935)), py(a, R * (long ? .905 : .935)));
+        c2.lineTo(px(a, R * .972), py(a, R * .972)); c2.stroke();
+      }
+      // Hours, every two.
+      c2.textAlign = 'center'; c2.textBaseline = 'middle';
+      c2.font = '500 ' + Math.max(9, R * .042).toFixed(1) + 'px ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace';
+      for (k = 0; k < 12; k++) {
+        a = k / 12 * TAU;
+        c2.fillStyle = white(.42 + Math.exp(-behind(a) * 2) * .58);
+        c2.fillText(pad(k * 2), px(a, R * .82), py(a, R * .82));
+      }
+
+      // Roles in view. Faint until the beam finds them; the ones that do not fit fade after the check.
+      var checked = smooth(4.6, 5.8, t), intro = t < .02;
+      var lit2 = !still() && performance.now() - mouse.at < 4000;
+      var mx = lit2 ? mouse.x - box.left : -9999, my = lit2 ? mouse.y - box.top : -9999;
+      for (k = 0; k < field.length; k++) {
+        var b = field[k];
+        var passed = intro ? .4 : smooth(b.a, b.a + .06, hand);
+        al = (.1 + .24 * passed) * (1 - .5 * checked * passed) + Math.exp(-behind(b.a) * 1.7) * .85;
+        if (!still()) al *= .82 + .18 * Math.sin(clock * 1.3 + b.ph);
+        x = px(b.a, R * b.r); y = py(b.a, R * b.r);
+        var near = 1 - clamp(Math.hypot(x - mx, y - my) / (R * .3), 0, 1);   // the pointer is a small torch
+        al += near * near * .8;
+        c2.fillStyle = white(al);
+        c2.beginPath(); c2.arc(x, y, b.size * (1 + near * .6) * Math.max(1, R / 320), 0, TAU); c2.fill();
+      }
+
+      // The roles that fit: ringed at the check, gathered on the shortlist, approved, then sent.
+      var u = clamp(R / 300, .56, 1.5);                                    // marks scale with the dial, so thirty still fit on a phone
+      for (k = 0; k < picks.length; k++) {
+        var p = picks[k];
+        var found = intro ? 0 : smooth(p.a, p.a + .06, hand);
+        var ring = smooth(p.ring, p.ring + .5, t);
+        var mv = smooth(p.move, p.move + .9, t); mv = mv * mv * (3 - 2 * mv);
+        var yes = smooth(p.yes, p.yes + .1, t);
+        var sd = smooth(p.send, p.send + .8, t);
+        var ox = px(p.a, R * p.r), oy = py(p.a, R * p.r);
+        var rr = R * lerp(INNER, OUTER, sd * sd * (3 - 2 * sd));
+        var sx = px(p.slot, rr), sy = py(p.slot, rr);
+        x = lerp(ox, sx, mv); y = lerp(oy, sy, mv);
+        // A line to the centre while the role is being checked.
+        var checking = ring * (1 - smooth(p.move - .1, p.move + .5, t));
+        if (checking > .01) {
+          c2.strokeStyle = white(.16 * checking); c2.lineWidth = 1;
+          c2.beginPath(); c2.moveTo(px(p.a, R * .2), py(p.a, R * .2)); c2.lineTo(ox, oy); c2.stroke();
+        }
+        // The trail of an application on its way out.
+        var flying = Math.sin(Math.PI * sd);
+        if (flying > .01) {
+          var tail = rr - R * .22 * flying;
+          g = c2.createLinearGradient(px(p.slot, tail), py(p.slot, tail), sx, sy);
+          g.addColorStop(0, white(0)); g.addColorStop(1, white(.9 * flying));
+          c2.strokeStyle = g; c2.lineWidth = 1.6 * u;
+          c2.beginPath(); c2.moveTo(px(p.slot, tail), py(p.slot, tail)); c2.lineTo(sx, sy); c2.stroke();
+        }
+        al = (.14 + .3 * found) + Math.exp(-behind(p.a) * 1.7) * .8 * (1 - mv);
+        al = lerp(al, 1, Math.max(ring, mv));
+        c2.fillStyle = white(al);
+        c2.beginPath(); c2.arc(x, y, lerp(1.5, lerp(2.1, 3.1, yes), mv) * u, 0, TAU); c2.fill();
+        // Ring: "this one fits". It closes into a solid dot when approved.
+        var ra = ring * (1 - yes);
+        if (ra > .01) {
+          c2.strokeStyle = white(.9 * ra); c2.lineWidth = 1.2;
+          c2.beginPath(); c2.arc(x, y, lerp(7.5, 5.5, mv) * u, 0, TAU); c2.stroke();
+        }
+        // A short flash at the moment of approval.
+        var flash = yes * (1 - smooth(p.yes + .1, p.yes + .35, t));
+        if (flash > .01) {
+          c2.strokeStyle = white(.7 * flash); c2.lineWidth = 1;
+          c2.beginPath(); c2.arc(x, y, (5.5 + 9 * (1 - flash)) * u, 0, TAU); c2.stroke();
+        }
+      }
+
+      // The hand, from the mark to the rim, with a lit tip.
+      c2.strokeStyle = white(1); c2.lineWidth = 1.5; c2.lineCap = 'round';
+      c2.beginPath(); c2.moveTo(px(beam, R * .205), py(beam, R * .205)); c2.lineTo(px(beam, R * .985), py(beam, R * .985)); c2.stroke();
+      x = px(beam, R); y = py(beam, R);
+      g = c2.createRadialGradient(x, y, 0, x, y, R * .09);
+      g.addColorStop(0, white(.55)); g.addColorStop(1, white(0));
+      c2.fillStyle = g; c2.beginPath(); c2.arc(x, y, R * .09, 0, TAU); c2.fill();
+      c2.fillStyle = white(1); c2.beginPath(); c2.arc(x, y, 3.6 * u, 0, TAU); c2.fill();
+      // A clear ring around the mark.
+      c2.strokeStyle = white(.22); c2.lineWidth = 1;
+      c2.beginPath(); c2.arc(c, c, R * .205, 0, TAU); c2.stroke();
+    }
+
+    // ---- One frame --------------------------------------------------------------------------
+    var tilt = { x: 0, y: 0 }, spinFrom = performance.now();
+    function frame(ts) {
+      raf = 0;
+      if (!G.half) layout();
+      var calm = still(), clock = SHOT >= 0 ? 2.6 : (ts || performance.now()) / 1000;
+      var target = scrolled() ? scrollPos() : sStep;
+      if (mode === 'stepper' && !calm && started) { sNow += (target - sNow) * .085; if (Math.abs(target - sNow) < .002) sNow = target; }
+      else sNow = target;
+      var goal = timeAt(sNow);
+      if (!started || calm || mode !== 'pinned' || !dayOn) tNow = goal;
+      else { tNow += (goal - tNow) * .14; if (Math.abs(goal - tNow) < .0005) tNow = goal; }
+      started = true;
+      var t = tNow, s = sNow, current = clamp(Math.round(s), 0, LAST), moving = sNow !== target || tNow !== goal;
+
+      // The moments: the one in view is opaque, its neighbours fade and slide.
+      if (mode !== 'list') {
+        var shift = WIDE.matches ? 44 : 22;
+        for (var i = 0; i < scenes.length; i++) {
+          var dlt = i === LAST && s > LAST ? 0 : s - i;                     // the last moment stays while the hand runs on to midnight
+          var o = calm ? (i === current ? 1 : 0) : 1 - smooth(.3, .5, Math.abs(dlt));
+          scenes[i].style.opacity = o.toFixed(3);
+          scenes[i].style.transform = calm || o <= 0 ? 'none' : 'translate3d(0,' + (-dlt * shift).toFixed(1) + 'px,0)';
+        }
+        var ro = calm ? (current > 0 ? 1 : 0) : smooth(.42, .62, s);
+        readout.style.opacity = ro.toFixed(3);
+        readout.style.visibility = ro > .02 ? 'visible' : 'hidden';
+      }
+      var mins = Math.round(t * 60) % 1440, label = pad(Math.floor(mins / 60)) + ':' + pad(mins % 60);
+      if (label !== lastMinute) { lastMinute = label; readTime.textContent = label; }
+      var st = statusAt(t); if (st !== lastStatus) { lastStatus = st; readStatus.textContent = st; }
+      fill.style.transform = 'scaleX(' + clamp(s / LAST, 0, 1).toFixed(4) + ')';
+      if (current !== lastScene) {
+        lastScene = current;
+        scenes.forEach(function (el, n) { el.classList.toggle('is-current', n === current); });
+        railButtons.forEach(function (b, n) {
+          if (n === current) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+          b.classList.toggle('past', n < current);
+        });
+        cue.tabIndex = current === 0 ? 0 : -1;
+      }
+
+      // The beam turns on its own before the day starts and joins the hand as it does.
+      var hand = t / 24 * TAU, free = 1 - smooth(.02, .5, s);
+      var spin = calm ? 1.05 : ((ts - spinFrom) / 1000 * .42) % TAU;
+      var beam = hand + spin * free;
+
+      // Depth: the dial leans a little toward the pointer.
+      if (FINE.matches && !calm && mouse.at > 0) {
+        tilt.x += ((mouse.x / innerWidth - .5) * 2 - tilt.x) * .06; tilt.y += ((mouse.y / innerHeight - .5) * 2 - tilt.y) * .06;
+        faceEl.style.transform = 'perspective(1400px) rotateY(' + (tilt.x * 4).toFixed(2) + 'deg) rotateX(' + (-tilt.y * 3).toFixed(2) + 'deg)';
+      } else if (faceEl.style.transform) faceEl.style.transform = '';
+
+      // The mark looks along the hand, and smiles while applications are sent, as in the app.
+      if (mark) {
+        var smile = smooth(8.3, 8.5, t) * (1 - smooth(9.7, 10, t)) + smooth(13, 13.2, t) * (1 - smooth(14.2, 14.5, t));
+        var lx = Math.sin(beam), ly = -Math.cos(beam) * .8, sm = smile > .5 ? 1 : 0;
+        mark.hold = true;
+        if (Math.abs(lx - mark.tx) + Math.abs(ly - mark.ty) > .01 || mark.tsmile !== sm) { mark.tx = lx; mark.ty = ly; mark.tsmile = sm; wakeMarks(); }
+      }
+
+      // Draw, unless nothing can have changed (reduced motion or a screenshot at the same time of day).
+      var key = calm ? t.toFixed(3) + '|' + G.half : '';
+      if (!key || key !== lastKey) { lastKey = key; draw(t, beam, clock, faceEl.getBoundingClientRect()); }
+      if ((dayOn && !document.hidden && !calm) || (moving && !calm)) raf = requestAnimationFrame(frame);
+    }
+    function wake() { if (!raf) raf = requestAnimationFrame(frame); }
+
+    // ---- Moving through the day -------------------------------------------------------------
+    function sceneTop(i) {
+      var rect = sec.getBoundingClientRect();
+      return window.pageYOffset + rect.top + clamp(i / END, 0, 1) * (rect.height - stage.offsetHeight);
+    }
+    function here() { return clamp(Math.round(scrolled() ? scrollPos() : sStep), 0, LAST); }
+    function go(i, tell) {
+      i = clamp(i, 0, LAST);
+      if (scrolled()) window.scrollTo({ top: sceneTop(i), behavior: 'smooth' });
+      else sStep = i;
+      if (tell) {
+        var el = scenes[i], when = el.querySelector('.day-when b'), head = el.querySelector('h2, h3'), body = el.querySelector('.lead');
+        told.textContent = (when ? when.textContent + '. ' : '') + head.textContent + ' ' + body.textContent;
+      }
+      wake();
+    }
+    railButtons.forEach(function (b, n) {
+      b.addEventListener('click', function () { go(n, true); });
+      b.addEventListener('keydown', function (e) {
+        var to = e.key === 'ArrowRight' ? n + 1 : e.key === 'ArrowLeft' ? n - 1 : -1;
+        if (to < 0 || to > LAST) return;
+        e.preventDefault(); railButtons[to].focus({ preventScroll: true }); go(to, true);
+      });
+    });
+    cue.addEventListener('click', function () { go(1, true); });
+    $('day-prev').addEventListener('click', function () { go(here() - 1, true); });
+    $('day-next').addEventListener('click', function () { go(here() + 1, true); });
+    // On touch, a sideways swipe across the stage steps through the day. Vertical movement scrolls the page as usual.
+    var swipe = null;
+    stage.addEventListener('pointerdown', function (e) {
+      swipe = mode === 'stepper' && e.pointerType !== 'mouse' && !(e.target.closest && e.target.closest('button')) ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null;
+    });
+    stage.addEventListener('pointerup', function (e) {
+      if (!swipe || e.pointerId !== swipe.id) return;
+      var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; swipe = null;
+      if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.5) go(here() + (dx < 0 ? 1 : -1), true);
+    });
+    stage.addEventListener('pointercancel', function () { swipe = null; });
+    // With a mouse the pinned day can also be turned by hand: press on the dial and drag around it.
+    var turning = null;
+    function turnTo(e) {
+      var box = faceEl.getBoundingClientRect(), dx = e.clientX - box.left - box.width / 2, dy = e.clientY - box.top - box.height / 2;
+      var hour = ((Math.atan2(dx, -dy) / TAU * 24) + 24) % 24;
+      // Stay on the same side of midnight as the hand already is.
+      var best = hour; [hour - 24, hour + 24].forEach(function (h) { if (Math.abs(h - turning.t) < Math.abs(best - turning.t)) best = h; });
+      turning.t = clamp(best, 0, 24);
+      window.scrollTo({ top: sceneTop(scrollFor(turning.t)), behavior: 'instant' });
+    }
+    faceEl.addEventListener('pointerdown', function (e) {
+      if (!scrolled() || e.pointerType !== 'mouse' || e.button !== 0) return;
+      var box = faceEl.getBoundingClientRect(), dist = Math.hypot(e.clientX - box.left - box.width / 2, e.clientY - box.top - box.height / 2);
+      if (dist < G.R * .22 || dist > G.R * 1.16) return;
+      turning = { id: e.pointerId, t: tNow };
+      try { faceEl.setPointerCapture(e.pointerId); } catch (err) {}
+      faceEl.classList.add('turning'); e.preventDefault(); turnTo(e);
+    });
+    faceEl.addEventListener('pointermove', function (e) {
+      if (!turning || e.pointerId !== turning.id) return;
+      if (e.buttons === 0) { letGo(e); return; }
+      turnTo(e);
+    });
+    function letGo(e) { if (turning && e.pointerId === turning.id) { turning = null; faceEl.classList.remove('turning'); } }
+    faceEl.addEventListener('pointerup', letGo); faceEl.addEventListener('pointercancel', letGo); faceEl.addEventListener('lostpointercapture', letGo);
+
+    window.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      mouse.x = e.clientX; mouse.y = e.clientY; mouse.at = performance.now();
+    }, { passive: true });
+    window.addEventListener('scroll', function () { if (scrolled()) wake(); }, { passive: true });
+    function relayout() { layout(); wake(); }
+    [CALM, WIDE].forEach(function (q) { if (q.addEventListener) q.addEventListener('change', relayout); else if (q.addListener) q.addListener(relayout); });
+    // Under reduced motion nothing loops; the frame runs when something changes.
+    if (SHOT >= 0) {
+      sec.classList.add('is-shot');
+      var tq = params.get('t');
+      if (tq != null) {
+        var tv = tq.indexOf(':') > 0 ? parseInt(tq, 10) + (parseInt(tq.split(':')[1], 10) || 0) / 60 : parseFloat(tq);
+        if (!isNaN(tv)) sStep = scrollFor(clamp(tv, 0, 24));
+      }
+    }
+    layout();
+    if (SHOT >= 0 && mode === 'list') sStep = Math.round(sStep);
+    frame(performance.now());
+    return { layout: relayout, wake: wake };
   })();
+
+  /* ------------------------------------------------------------------
+     Why Headly: the approval button. Press it and one goes out.
+     ------------------------------------------------------------------ */
+  Array.prototype.forEach.call(document.querySelectorAll('.step, .why'), function (tile) {
+    tile.addEventListener('pointermove', function (e) {
+      var r = tile.getBoundingClientRect();
+      tile.style.setProperty('--mx', (e.clientX - r.left).toFixed(0) + 'px');
+      tile.style.setProperty('--my', (e.clientY - r.top).toFixed(0) + 'px');
+    }, { passive: true });
+  });
+  var gate = $('gate'), gateN = 0, gateTimer = 0;
+  $('gate-btn').addEventListener('click', function () {
+    if (gate.classList.contains('ok')) return;
+    gateN += 1;
+    gate.classList.add('ok');
+    $('gate-btn').textContent = 'Approved';
+    $('gate-status').textContent = 'Sent after your approval';
+    $('gate-n').textContent = gateN;
+    marks.forEach(function (m) { var r = m.host.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0 && m.kind !== 'still') m.grin(1400); });
+    clearTimeout(gateTimer);
+    gateTimer = setTimeout(function () {
+      gate.classList.remove('ok');
+      $('gate-btn').textContent = 'Approve';
+      $('gate-status').textContent = 'Waiting for your approval';
+    }, 2600);
+  });
+
+  /* ------------------------------------------------------------------
+     Reviews. Quotes and names are the ones on the live page.
+     ------------------------------------------------------------------ */
+  var REVIEWS = [
+    ['I used to lose my Sundays to job boards. Now I open Headly on Monday, read what it found and say yes or no.', 'Adam Holets'],
+    ['The drafted answers sound like me on a good day. I change a sentence or two and approve.', 'Mathias Severin'],
+    ['Nothing goes out without my yes. That was the part I needed before I trusted it.', 'Zoe Hympendahl'],
+    ['It found two roles I would never have searched for. One of them turned into an interview.', 'Frieda Borgelt'],
+    ['Five minutes on the train is enough to get through a week of applications.', 'Michael Wehmschulte'],
+    ['I stopped keeping a spreadsheet of where I applied. Headly just knows.', 'Marcus Bengtsson'],
+    ['It asks me the one question it can’t answer itself, and handles the rest.', 'Paula Schwab'],
+    ['Applying used to take an evening. Now it takes a tap.', 'Jill Gray']
+  ];
+  (function () {
+    var belt = $('belt');
+    function lane(list, back) {
+      var el = document.createElement('div');
+      el.className = 'lane' + (back ? ' back' : '');
+      for (var copy = 0; copy < 2; copy++) list.forEach(function (r) {
+        var fig = document.createElement('figure');
+        fig.className = 'quote glass';
+        if (copy) fig.setAttribute('aria-hidden', 'true');
+        var q = document.createElement('blockquote'); q.textContent = '“' + r[0] + '”';
+        var c = document.createElement('figcaption'); c.textContent = r[1];
+        fig.appendChild(q); fig.appendChild(c); el.appendChild(fig);
+      });
+      belt.appendChild(el);
+    }
+    lane(REVIEWS.slice(0, 4), false);
+    lane(REVIEWS.slice(4), true);
+    // Touch has no hover: the lanes hold still while a finger rests on them.
+    belt.addEventListener('pointerdown', function () { belt.classList.add('held'); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (name) { belt.addEventListener(name, function () { belt.classList.remove('held'); }); });
+  })();
+
+  /* ------------------------------------------------------------------
+     Sign-up at the end: a slow dial behind the big mark (Canvas 2D).
+     ------------------------------------------------------------------ */
+  var ring = $('ring'), rctx = ring.getContext('2d'), ringOn = false, ringRaf = 0;
+  function sizeRing() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    ring.width = 1100 * dpr; ring.height = 1100 * dpr;
+    rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function drawRing(now) {
+    rctx.clearRect(0, 0, 1100, 1100);
+    var c = 550, d = new Date(), sec = d.getSeconds() + (CALM.matches ? 0 : d.getMilliseconds() / 1000);
+    var g = rctx.createRadialGradient(c, c, 0, c, c, 520);
+    g.addColorStop(0, 'rgba(255,255,255,.10)'); g.addColorStop(.5, 'rgba(255,255,255,.02)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    rctx.fillStyle = g; rctx.fillRect(0, 0, 1100, 1100);
+    [[250, 60, 16, 8], [390, 120, 10, 5], [520, 240, 6, 3]].forEach(function (ringDef, k) {
+      var r = ringDef[0], n = ringDef[1];
+      for (var i = 0; i < n; i++) {
+        var long = i % 5 === 0, a = i / n * Math.PI * 2;
+        var behind = ((sec / 60 * n * (k ? (k === 1 ? -1 : .5) : 1) - i) % n + n) % n;
+        var glow = Math.exp(-behind * (.3 / (k + 1)));
+        rctx.strokeStyle = 'rgba(255,255,255,' + Math.min(1, ((long ? .26 : .12) + glow * .7) / (k * .8 + 1)).toFixed(3) + ')';
+        rctx.lineWidth = long ? 1.5 : 1;
+        var len = long ? ringDef[2] : ringDef[3];
+        rctx.beginPath(); rctx.moveTo(c + Math.sin(a) * (r - len), c - Math.cos(a) * (r - len)); rctx.lineTo(c + Math.sin(a) * r, c - Math.cos(a) * r); rctx.stroke();
+      }
+    });
+  }
+  function ringFrame(now) {
+    ringRaf = 0;
+    drawRing(now);
+    if (ringOn && !CALM.matches && !document.hidden) ringRaf = requestAnimationFrame(ringFrame);
+  }
+  function wakeRing() { if (!ringRaf) ringRaf = requestAnimationFrame(ringFrame); }
+  var big = markOf('big');
+  $('big').addEventListener('click', function () { if (big) { big.doBlink(); big.hop(); } });
+
+  /* ------------------------------------------------------------------
+     Scrolling: reveals, work that pauses off screen, the top bar.
+     ------------------------------------------------------------------ */
+  function countUp(el) {
+    var to = parseInt(el.getAttribute('data-count'), 10);
+    if (CALM.matches || SHOT >= 0) { el.textContent = to; return; }
+    var start = performance.now();
+    (function step(now) {
+      var t = clamp((now - start) / 1300, 0, 1);
+      el.textContent = Math.round(to * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) requestAnimationFrame(step);
+    })(start);
+  }
+  function reveal(el) {
+    if (el.classList.contains('in')) return;
+    el.classList.add('in');
+    Array.prototype.forEach.call(el.querySelectorAll('[data-count]'), countUp);
+    if (el.querySelector('#fit-n')) {
+      var n = $('fit-n'); n.setAttribute('data-count', '94'); countUp(n);
+    }
+  }
+  var bar = $('bar'), progress = $('progress'), links = Array.prototype.slice.call(bar.querySelectorAll('nav a'));
+  function onScroll() {
+    var y = window.pageYOffset, max = document.documentElement.scrollHeight - innerHeight;
+    bar.classList.toggle('solid', y > 24);
+    progress.style.transform = 'scaleX(' + (max > 0 ? clamp(y / max, 0, 1) : 0).toFixed(4) + ')';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  function setLive(section, on) {
+    section.classList.toggle('live-now', on);
+    if (section.id === 'hero') { heroOn = on; if (on) wakeHero(); }
+    if (section.id === 'clock') { dayOn = on; if (on) DAY.wake(); }
+    if (section.id === 'signup') { ringOn = on; if (on) wakeRing(); }
+  }
+  if ('IntersectionObserver' in window && SHOT < 0) {
+    var revealer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { reveal(e.target); revealer.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -12% 0px' });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-reveal]'), function (el) { revealer.observe(el); });
+    // The first screen does not wait for the observer (its rise is in the stylesheet).
+    Array.prototype.forEach.call(hero.querySelectorAll('[data-reveal]'), reveal);
+    // If the observer never reports, show whatever is in view.
+    setTimeout(function () {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-reveal]:not(.in)'), function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.top < innerHeight && r.bottom > 0) reveal(el);
+      });
+    }, 2500);
+    var liver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { setLive(e.target, e.isIntersecting); });
+    }, { rootMargin: '80px 0px 80px 0px' });
+    sections.forEach(function (s) { liver.observe(s); });
+    var middle = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        links.forEach(function (l) {
+          if (l.getAttribute('href') === '#' + e.target.id) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current');
+        });
+      });
+    }, { rootMargin: '-50% 0px -50% 0px' });
+    sections.forEach(function (s) { middle.observe(s); });
+  } else {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-reveal]'), reveal);
+    sections.forEach(function (s) { setLive(s, true); });
+  }
+
+  /* ------------------------------------------------------------------
+     Screenshot hook for checking the page in headless Chrome.
+     ?shot=N        jump to section N (0 hero … 6 sign-up), everything revealed
+     &t=7.1         with shot=3: the time of day on the 24-hour dial (also t=07:05)
+     &swipes=K      decide K cards in the swipe demo first (odd ones pass)
+     &drag=PX       hold the top card PX pixels to the side
+     ------------------------------------------------------------------ */
+  if (SHOT >= 0) {
+    root.classList.add('shot');
+    sections.forEach(function (s, i) { if (i < SHOT) s.style.display = 'none'; });
+    bar.classList.toggle('solid', SHOT > 0);
+    var k = parseInt(params.get('swipes'), 10) || 0;
+    for (var q = 0; q < k; q++) decide(q % 3 === 1 ? -1 : 1);
+    var px = parseInt(params.get('drag'), 10) || 0;
+    if (px && current()) {
+      var cel = current().el, kk = clamp(Math.abs(px) / 120, 0, 1);
+      stack.classList.add('dragging');
+      cel.style.transform = 'translate(' + px + 'px,8px) rotate(' + (px * .055) + 'deg)';
+      cel.style.setProperty(px > 0 ? '--yes' : '--no', kk);
+      stack.style.setProperty('--drag', kk);
+      if (demoMark) { demoMark.hold = true; demoMark.look(px / 110, .7); }
+    }
+  }
+
+  function resize() { sizeDial(); wakeHero(); DAY.layout(); fitDrafts(); }
+  window.addEventListener('resize', resize);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(resize);
+  window.addEventListener('load', resize);
+  sizeDial(); sizeRing(); wakeHero(); wakeRing(); onScroll();
+  // The first screen has finished rising by now in any browser. Where the animation clock stands still, finish it by hand.
+  setTimeout(function () {
+    Array.prototype.forEach.call(hero.querySelectorAll('[data-reveal]'), function (el) {
+      if (el.getAnimations) el.getAnimations().forEach(function (a) { if (a.playState !== 'finished') a.finish(); });
+    });
+  }, 1600);
+  window.headlyReady = true;
+})();
 </script>
 </body>
 </html>
