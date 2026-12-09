@@ -282,7 +282,7 @@
 
   /* The last screen shares its height with the footer, which the script measures. */
   #sign-in { min-height: calc(100vh - var(--footer, 190px)); min-height: calc(100dvh - var(--footer, 190px)); }
-  /* 2. Email sign-up. */
+  /* 1. Email sign-up, the first screen. */
   /* The form and its confirmation sit in the same place, so nothing moves when one replaces the other. */
   .signup-slot { display: grid; width: min(100%, 420px); margin: 28px 0 0; }
   .signup-slot > * { grid-area: 1 / 1; min-width: 0; }
@@ -384,9 +384,9 @@
   }
 </style>
 </head>
-<body data-at="home">
+<body data-at="updates">
 <header class="bar">
-  <a class="lockup" href="#home" aria-label="Headly, back to the top">
+  <a class="lockup" href="#updates" aria-label="Headly, back to the top">
     <svg viewBox="0 0 120 120" aria-hidden="true">
       <defs>
         <mask id="eyes-bar">
@@ -409,36 +409,7 @@
 </header>
 
 <main>
-<section class="panel seen" id="home">
-  <div class="inner">
-    <h1 class="lockup" aria-label="Headly">
-      <svg viewBox="0 0 120 120" role="button" tabindex="0" aria-label="Move Headly's eyes" style="cursor:pointer;border-radius:50%">
-        <defs>
-          <mask id="eyes-home">
-            <rect width="120" height="120" fill="#fff"/>
-            <g class="eyes">
-              <rect x="60" y="36" width="15" height="32" rx="7.5" fill="#000"/>
-              <rect x="84" y="36" width="15" height="32" rx="7.5" fill="#000"/>
-            </g>
-          </mask>
-        </defs>
-        <circle cx="60" cy="60" r="58" mask="url(#eyes-home)"/>
-      </svg>
-      <span aria-hidden="true">Headly</span>
-    </h1>
-    <p class="slogan">Your AI headhunter</p>
-    <p class="pitch">It finds the roles and drafts your answers. You approve. Headly applies.</p>
-    <div class="actions">
-      <a class="cta" href="#sign-in">Get started</a>
-      <a class="quiet" href="#sign-in">Sign in</a>
-    </div>
-  </div>
-  <a class="cue" href="#updates" aria-label="Want to know more?">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
-  </a>
-</section>
-
-<section class="panel" id="updates">
+<section class="panel seen" id="updates">
   <div class="inner">
     <svg class="mark" id="updates-mark" viewBox="0 0 120 120" role="button" tabindex="0" aria-pressed="false" aria-label="Headly. Move its eyes">
       <defs>
@@ -467,6 +438,38 @@
       <p class="signup-done" id="signup-done" role="status" tabindex="-1"></p>
     </div>
   </div>
+  <a class="cue" href="#home" aria-label="About Headly">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+  </a>
+</section>
+
+<section class="panel" id="home">
+  <div class="inner">
+    <h1 class="lockup" aria-label="Headly">
+      <svg viewBox="0 0 120 120" role="button" tabindex="0" aria-label="Move Headly's eyes" style="cursor:pointer;border-radius:50%">
+        <defs>
+          <mask id="eyes-home">
+            <rect width="120" height="120" fill="#fff"/>
+            <g class="eyes">
+              <rect x="60" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+              <rect x="84" y="36" width="15" height="32" rx="7.5" fill="#000"/>
+            </g>
+          </mask>
+        </defs>
+        <circle cx="60" cy="60" r="58" mask="url(#eyes-home)"/>
+      </svg>
+      <span aria-hidden="true">Headly</span>
+    </h1>
+    <p class="slogan">Your AI headhunter</p>
+    <p class="pitch">It finds the roles and drafts your answers. You approve. Headly applies.</p>
+    <div class="actions">
+      <a class="cta" href="#sign-in">Get started</a>
+      <a class="quiet" href="#sign-in">Sign in</a>
+    </div>
+  </div>
+  <a class="cue" href="#how" aria-label="How it works">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+  </a>
 </section>
 
 <section class="panel" id="how">
@@ -570,7 +573,7 @@
 
 <section class="panel" id="sign-in">
   <div class="inner">
-    <a class="lockup" href="#home" aria-label="Headly, back to the top">
+    <a class="lockup" href="#updates" aria-label="Headly, back to the top">
       <svg viewBox="0 0 120 120" aria-hidden="true">
         <defs>
           <mask id="eyes-mini">
@@ -596,7 +599,7 @@
 <footer class="footer">
   <div class="footer-inner">
     <div>
-      <a class="lockup" href="#home" aria-label="Headly, back to the top">
+      <a class="lockup" href="#updates" aria-label="Headly, back to the top">
         <svg viewBox="0 0 120 120" aria-hidden="true">
           <defs>
             <mask id="eyes-foot">
