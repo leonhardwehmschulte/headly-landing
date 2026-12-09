@@ -282,7 +282,8 @@
 
   /* The last screen shares its height with the footer, which the script measures. */
   #sign-in { min-height: calc(100vh - var(--footer, 190px)); min-height: calc(100dvh - var(--footer, 190px)); }
-  /* 1. Email sign-up, the first screen. */
+  /* 1. Email sign-up, the first screen. The launch date sits in small print under the form. */
+  .coming { margin: 0; font-size: 13px; line-height: 18px; color: var(--muted); text-align: center; }
   /* The form and its confirmation sit in the same place, so nothing moves when one replaces the other. */
   .signup-slot { display: grid; width: min(100%, 420px); margin: 28px 0 0; }
   .signup-slot > * { grid-area: 1 / 1; min-width: 0; }
@@ -437,6 +438,7 @@
       </form>
       <p class="signup-done" id="signup-done" role="status" tabindex="-1"></p>
     </div>
+    <p class="coming">Coming January 2027</p>
   </div>
   <a class="cue" href="#home" aria-label="About Headly">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
